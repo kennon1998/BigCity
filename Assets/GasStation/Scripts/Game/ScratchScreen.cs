@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -68,7 +67,7 @@ public class ScratchScreen : MonoBehaviour
         root.SetActive(false);
     }
 
-    public void Open(Ticket t, Texture2D art)
+    public void Open(Ticket t)
     {
         if (IsOpen) Close();
         ticket = t;
@@ -252,17 +251,34 @@ public class ScratchScreen : MonoBehaviour
     string LiveProgress()
     {
         bool Seen(int i) => ticket.revealed[i];
-        long Cents(string s) => (long)(decimal.Parse(s.TrimStart('$'), NumberStyles.Number, CultureInfo.InvariantCulture) * 100);
         switch (ticket.definitionId)
         {
             case "double_oops":
-                return string.Join("\n", Enumerable.Range(0, 2).Select(r => !Seen(r * 3) || !Seen(r * 3 + 1) ? $"Row {r + 1}: reveal both symbols"
-                    : ticket.fields[r * 3] != ticket.fields[r * 3 + 1] ? $"Row {r + 1}: no pair"
-                    : Seen(r * 3 + 2) ? $"Row {r + 1}: pair! {ticket.fields[r * 3 + 2]}" : $"Row {r + 1}: pair! Reveal the prize"));
-            case "gold_teeth": return $"{ticket.fields.Where((v, i) => Seen(i) && v == "GOLD").Count()} gold teeth uncovered";
-            case "big_maybe": return !Seen(0) ? "Reveal the big number to compare your finds." : $"Target: {ticket.fields[0]}\n" + (Enumerable.Range(1, 6).Any(i => Seen(i) && ticket.fields[i].Split('\n')[0] == ticket.fields[0]) ? "Matching number uncovered!" : "Keep looking for the match.");
+                var rows = new string[2];
+                for (int row = 0; row < rows.Length; row++)
+                {
+                    int firstSymbol = row * 3;
+                    string prefix = $"Row {row + 1}: ";
+                    if (!Seen(firstSymbol) || !Seen(firstSymbol + 1))
+                        rows[row] = prefix + "reveal both symbols";
+                    else if (ticket.fields[firstSymbol] != ticket.fields[firstSymbol + 1])
+                        rows[row] = prefix + "no pair";
+                    else if (Seen(firstSymbol + 2))
+                        rows[row] = prefix + "pair! " + ticket.fields[firstSymbol + 2];
+                    else
+                        rows[row] = prefix + "pair! Reveal the prize";
+                }
+                return string.Join("\n", rows);
+            case "gold_teeth":
+                return $"{ticket.fields.Where((value, i) => Seen(i) && value == "GOLD").Count()} gold teeth uncovered";
+            case "big_maybe":
+                if (!Seen(0)) return "Reveal the big number to compare your finds.";
+                bool matchRevealed = Enumerable.Range(1, 6)
+                    .Any(i => Seen(i) && ticket.fields[i].Split('\n')[0] == ticket.fields[0]);
+                string progress = matchRevealed ? "Matching number uncovered!" : "Keep looking for the match.";
+                return $"Target: {ticket.fields[0]}\n{progress}";
             default:
-                long sum = Enumerable.Range(0, 4).Where(Seen).Sum(i => Cents(ticket.fields[i]));
+                long sum = Enumerable.Range(0, 4).Where(Seen).Sum(i => TicketGenerator.ParseMoney(ticket.fields[i]));
                 return $"Uncovered leaves: {TicketGenerator.Money(sum)}\nMultiplier: {(Seen(4) ? ticket.fields[4].Replace("x", "×") : "covered")}";
         }
     }

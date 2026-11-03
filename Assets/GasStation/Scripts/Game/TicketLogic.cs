@@ -116,6 +116,13 @@ public static class TicketGenerator
 
     public static string Money(long cents) => "$" + (cents / 100m).ToString(cents % 100 == 0 ? "N0" : "N2", CultureInfo.InvariantCulture);
 
+    // Ticket fields always use the same dollar notation, regardless of the player's locale.
+    public static long ParseMoney(string text)
+    {
+        decimal dollars = decimal.Parse(text.TrimStart('$'), NumberStyles.Number, CultureInfo.InvariantCulture);
+        return (long)(dollars * 100);
+    }
+
     public static Ticket Create(TicketDef def, System.Random rng)
     {
         int roll = rng.Next(TicketCatalog.Load().outcome_weight_total), acc = 0;
@@ -241,24 +248,28 @@ public static class TicketGenerator
     /// <summary>Reads a layout the way a player would. Used by the checks to prove every layout pays what was committed.</summary>
     public static long Evaluate(Ticket t)
     {
-        long Cents(string s) => (long)(decimal.Parse(s.TrimStart('$'), NumberStyles.Number, CultureInfo.InvariantCulture) * 100);
         switch (t.def.mechanic)
         {
             case "two_matching_pairs":
                 long sum = 0;
-                for (int r = 0; r < 2; r++) if (t.fields[r * 3] == t.fields[r * 3 + 1]) sum += Cents(t.fields[r * 3 + 2]);
+                for (int row = 0; row < 2; row++)
+                {
+                    int firstSymbol = row * 3;
+                    if (t.fields[firstSymbol] == t.fields[firstSymbol + 1])
+                        sum += ParseMoney(t.fields[firstSymbol + 2]);
+                }
                 return sum;
             case "count_gold_teeth":
                 return TeethTable[t.fields.Count(f => f == "GOLD")];
             case "match_target_number":
                 for (int i = 1; i < 7; i++)
                 {
-                    var p = t.fields[i].Split('\n');
-                    if (p[0] == t.fields[0]) return Cents(p[1]);
+                    var numberAndPrize = t.fields[i].Split('\n');
+                    if (numberAndPrize[0] == t.fields[0]) return ParseMoney(numberAndPrize[1]);
                 }
                 return 0;
             case "sum_times_multiplier":
-                return t.fields.Take(4).Sum(Cents) * int.Parse(t.fields[4].Substring(1));
+                return t.fields.Take(4).Sum(ParseMoney) * int.Parse(t.fields[4].Substring(1));
             default: throw new InvalidOperationException("Unknown ticket mechanic: " + t.def.mechanic);
         }
     }

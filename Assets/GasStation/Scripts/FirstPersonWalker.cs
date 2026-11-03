@@ -10,8 +10,8 @@ public class FirstPersonWalker : MonoBehaviour
     public Transform eye;
     public GameObject[] characters;
     public float[] heights = { 1.78f, 1.67f };
-    public float walkSpeed = 1.9f;
-    public float runSpeed = 3.8f;
+    public float walkSpeed = 2.865f;
+    public float runSpeed = 5.763225f;
     public float jumpHeight = .8f;
     public float gravity = -14f;
     public float lookSensitivity = .09f;
@@ -128,7 +128,7 @@ public class FirstPersonWalker : MonoBehaviour
         float sizeScale = act != null && animators[0] != null && animators[0].humanScale > 0f ? act.humanScale / animators[0].humanScale : 1f;
         var wish = Vector3.ClampMagnitude(flatYaw * new Vector3(x, 0f, z), 1f) * (run ? runSpeed : walkSpeed) * sizeScale;
         if (testSpeed >= 0f) wish = flatYaw * Vector3.forward * testSpeed;
-        moveVelocity = Vector3.MoveTowards(moveVelocity, wish, (wish.sqrMagnitude > moveVelocity.sqrMagnitude ? 12f : 16f) * Time.deltaTime);
+        moveVelocity = Vector3.MoveTowards(moveVelocity, wish, (wish.sqrMagnitude > moveVelocity.sqrMagnitude ? 18f : 24f) * Time.deltaTime);
         Speed = moveVelocity.magnitude;
 
         if (controller.isGrounded)

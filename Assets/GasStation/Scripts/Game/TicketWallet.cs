@@ -17,6 +17,8 @@ public enum StationPerk { None, Regular, Collector }
     public bool counterClub;
     public int jobTripsLeft;
     public bool jobCarrying;
+    public int jobWageVersion, jobBoxesStocked;
+    public long jobShiftEarnings;
     public List<Ticket> tickets = new List<Ticket>();
 }
 
@@ -79,12 +81,16 @@ public sealed class TicketWallet
     public int Settlements(string id) => State.tickets.Count(t => t.settled && t.definitionId == id);
     public bool HasPlaque => Catalog.tickets.All(t => Settlements(t.id) >= Catalog.progression.collection.settlements_per_family_stamp);
     public Ticket Find(string id) => State.tickets.Find(t => t.id == id);
+    public bool ClockedIn => State.jobTripsLeft > 0;
+    public long JobBoxPay => long.Parse(Catalog.progression.recovery_job.payout_cents, CultureInfo.InvariantCulture) / JobTrips;
 
     void BindAndValidate()
     {
         if (State == null || State.version != 1 || State.money < 0 || State.savings < 0 || State.reputation < 0 || State.tickets == null)
             throw new InvalidDataException("The ticket save could not be read. The existing save has been preserved.");
-        if (State.tickets.Select(t => t.id).Distinct().Count() != State.tickets.Count || State.jobTripsLeft < 0 || State.jobTripsLeft > JobTrips)
+        if (State.tickets.Select(t => t.id).Distinct().Count() != State.tickets.Count || State.jobTripsLeft < 0 || State.jobTripsLeft > JobTrips
+            || State.jobWageVersion < 0 || State.jobWageVersion > 1 || State.jobBoxesStocked < 0 || State.jobShiftEarnings < 0
+            || (State.jobCarrying && !ClockedIn))
             throw new InvalidDataException("The ticket ledger is invalid.");
         foreach (var t in State.tickets)
         {
@@ -140,10 +146,20 @@ public sealed class TicketWallet
         issued.purchaseRequestId = requestId;
         issued.rulesVersion = Catalog.balance_version;
         issued.perkSnapshot = State.perk.ToString();
-        int basisPoints = State.perk == StationPerk.Regular ? (State.counterClub ? Catalog.progression.counter_club.regular_rebate_basis_points : Catalog.progression.regular_rebate_basis_points) : 0;
+        int basisPoints = 0;
+        if (State.perk == StationPerk.Regular)
+        {
+            basisPoints = State.counterClub
+                ? Catalog.progression.counter_club.regular_rebate_basis_points
+                : Catalog.progression.regular_rebate_basis_points;
+        }
         issued.rebate = checked(issued.price * basisPoints / 10000);
         issued.repAward = State.perk == StationPerk.Collector ? Catalog.progression.collector_rep_per_settled_ticket : Catalog.progression.rep_per_settled_ticket;
-        if (!Commit(() => { State.money -= issued.price; State.tickets.Add(issued); }, out error)) return false;
+        if (!Commit(() =>
+        {
+            State.money -= issued.price;
+            State.tickets.Add(issued);
+        }, out error)) return false;
         ticket = issued;
         return true;
     }
@@ -216,32 +232,71 @@ public sealed class TicketWallet
     public bool StartJob(out string error)
     {
         error = null;
-        if (State.jobTripsLeft > 0) return true;
-        return Commit(() => { State.jobTripsLeft = JobTrips; State.jobCarrying = false; }, out error);
+        if (ClockedIn) return true;
+        return Commit(() =>
+        {
+            State.jobTripsLeft = JobTrips;
+            State.jobCarrying = false;
+            State.jobWageVersion = 1;
+            State.jobBoxesStocked = 0;
+            State.jobShiftEarnings = 0;
+        }, out error);
+    }
+
+    // A v1 save may have delivered a box under the old end-of-shift payment rules.
+    // Settle that work with the next delivery or clock-out, exactly once.
+    void PayLegacyWork()
+    {
+        if (State.jobWageVersion != 0) return;
+        int boxes = ClockedIn ? JobTrips - State.jobTripsLeft : 0;
+        PayBoxes(boxes);
+        State.jobWageVersion = 1;
+    }
+
+    void PayBoxes(int boxes)
+    {
+        long pay = checked(JobBoxPay * boxes);
+        State.money = checked(State.money + pay);
+        State.jobShiftEarnings = checked(State.jobShiftEarnings + pay);
+        State.jobBoxesStocked = checked(State.jobBoxesStocked + boxes);
+    }
+
+    public bool ClockOut(out string error)
+    {
+        error = null;
+        if (!ClockedIn) return true;
+        return Commit(() =>
+        {
+            PayLegacyWork();
+            State.jobTripsLeft = 0;
+            State.jobCarrying = false;
+        }, out error);
     }
 
     public bool WorkStep(bool atTarget, out bool finished, out string error)
     {
         error = null;
         finished = false;
-        if (!atTarget || State.jobTripsLeft == 0) return false;
-        bool last = State.jobCarrying && State.jobTripsLeft == 1;
-        bool ok = Commit(() =>
+        if (!atTarget || !ClockedIn) return false;
+        if (!State.jobCarrying)
+            return Commit(() => State.jobCarrying = true, out error);
+
+        bool completesRound = State.jobTripsLeft == 1;
+        bool saved = Commit(() =>
         {
-            if (!State.jobCarrying) State.jobCarrying = true;
-            else
+            PayLegacyWork();
+            PayBoxes(1);
+            State.jobCarrying = false;
+            State.jobTripsLeft--;
+            if (State.jobTripsLeft == 0)
             {
-                State.jobCarrying = false;
-                State.jobTripsLeft--;
-                if (State.jobTripsLeft == 0)
-                {
-                    State.money = checked(State.money + long.Parse(Catalog.progression.recovery_job.payout_cents, CultureInfo.InvariantCulture));
-                    State.reputation = checked(State.reputation + Catalog.progression.recovery_job.rep);
-                }
+                State.reputation = checked(State.reputation + Catalog.progression.recovery_job.rep);
+                State.jobTripsLeft = JobTrips;
             }
         }, out error);
-        finished = ok && last;
-        return ok;
+        // Completing a round awards reputation but leaves the player clocked in.
+        finished = saved && completesRound;
+        return saved;
     }
 }
 

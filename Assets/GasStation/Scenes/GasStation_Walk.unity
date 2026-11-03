@@ -7929,8 +7929,8 @@ MonoBehaviour:
   heights:
   - 1.78
   - 1.67
-  walkSpeed: 1.91
-  runSpeed: 3.84215
+  walkSpeed: 2.865
+  runSpeed: 5.763225
   jumpHeight: 0.8
   gravity: -14
   lookSensitivity: 0.09

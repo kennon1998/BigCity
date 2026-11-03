@@ -31,6 +31,17 @@ public static class TicketSystemChecks
 
     [MenuItem("Little City/Scratch Tickets/Check Rules and Saves")]
     public static void RunRulesMenu() => Debug.Log(RunRules());
+
+    // Command-line entry point. Opening the scene is confined to a disposable batch-mode editor.
+    public static void RunBatch()
+    {
+        Check(Application.isBatchMode, "RunBatch requires -batchmode; use the check menus in an open editor");
+        Debug.Log(RunRules());
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/GasStation/Scenes/GasStation_Walk.unity");
+        StationWorkChecks.CheckMovement();
+        Debug.Log("PASS: batch checks complete.");
+    }
+
     public static string RunRules()
     {
         var cat = TicketCatalog.Load(); cat.Validate();
@@ -42,6 +53,8 @@ public static class TicketSystemChecks
             foreach (string locale in new[] { "en-US", "fr-FR", "de-DE" })
             {
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(locale);
+                foreach (long cents in new long[] { 0, 1, 99, 100, 150, 99999, 100000, -125 })
+                    Check(TicketGenerator.ParseMoney(TicketGenerator.Money(cents)) == cents, "money round trip: " + locale);
                 foreach (var def in cat.tickets)
                 {
                     var face = TicketArt.Get(def.id);
@@ -112,9 +125,49 @@ public static class TicketSystemChecks
         Check(!w.Purchase("double_oops", "saved-cash", true, out _, out _) && w.State.savings == 500, "purchases cannot spend protected savings");
         Check(w.StartJob(out _), "zero-cash free job");
         Check(!w.WorkStep(false, out _, out _) && w.State.money == 0, "cannot work remotely");
-        for (int i = 0; i < 4; i++) { Check(w.WorkStep(true, out bool done, out _), "job step"); Check(done == (i == 3), "job only completes once"); }
-        Check(w.State.money == 200 && w.State.reputation == 2 && !w.WorkStep(true, out _, out _), "free job pays once");
+        for (int i = 0; i < 4; i++)
+        {
+            Check(w.WorkStep(true, out bool done, out _), "job step");
+            Check(done == (i == 3), "rep only after two stocked boxes");
+            Check(w.State.money == ((i + 1) / 2) * 100, "each delivery pays $1; pickups do not pay");
+            w = Load(store);
+        }
+        Check(w.State.money == 200 && w.State.reputation == 2 && w.ClockedIn && w.State.jobBoxesStocked == 2, "shift continues after a stocking round");
+        Check(w.StartJob(out _) && w.State.jobShiftEarnings == 200, "duplicate clock-in preserves shift progress");
+        Check(w.ClockOut(out _) && w.ClockOut(out _) && !w.WorkStep(true, out _, out _) && w.State.money == 200, "clock-out prevents work and duplicate wages");
         Check(w.MoveSavings(500, false, out _) && w.State.money == 700, "withdrawal");
+        Check(w.StartJob(out _) && w.State.jobShiftEarnings == 0 && w.State.jobBoxesStocked == 0, "new shift resets its totals only");
+        Check(w.WorkStep(true, out _, out _), "pick up before interrupted shift");
+        w = Load(store);
+        Check(w.State.jobCarrying && w.ClockedIn, "carried box and shift survive reload");
+        store.fail = true;
+        Check(!w.WorkStep(true, out _, out _) && w.State.money == 700 && w.State.jobCarrying, "failed wage write rolls back delivery");
+        Check(!w.ClockOut(out _) && w.ClockedIn && w.State.jobCarrying, "failed clock-out preserves shift");
+        store.fail = false;
+        Check(w.WorkStep(true, out _, out _) && w.State.money == 800, "retry pays a delivery once");
+        Check(w.WorkStep(true, out _, out _) && w.State.money == 800, "next pickup cannot repeat delivery payout");
+        Check(w.ClockOut(out _) && !w.State.jobCarrying && w.State.money == 800, "clock-out returns unfinished box without pay");
+
+        var legacyStore = new MemoryStore { json = "{\"version\":1,\"money\":0,\"jobTripsLeft\":1,\"jobCarrying\":true,\"tickets\":[]}" };
+        var legacy = Load(legacyStore);
+        string unpaidShift = legacyStore.json;
+        legacyStore.fail = true;
+        Check(!legacy.WorkStep(true, out bool roundFinished, out _) && !roundFinished, "failed final delivery does not finish the round");
+        Check(legacy.State.money == 0 && legacy.State.reputation == 0 && legacy.State.jobCarrying
+            && legacy.State.jobTripsLeft == 1 && legacy.State.jobWageVersion == 0
+            && legacy.State.jobBoxesStocked == 0 && legacy.State.jobShiftEarnings == 0
+            && legacyStore.json == unpaidShift, "failed legacy payment restores wages, migration and round progress");
+        legacyStore.fail = false;
+        Check(legacy.WorkStep(true, out roundFinished, out _) && roundFinished
+            && legacy.State.money == 200 && legacy.State.reputation == 2
+            && legacy.State.jobWageVersion == 1 && legacy.State.jobBoxesStocked == 2
+            && legacy.State.jobShiftEarnings == 200 && legacy.State.jobTripsLeft == TicketWallet.JobTrips,
+            "retry retains both boxes' wages and starts the next round once");
+        legacy = Load(legacyStore);
+        Check(legacy.ClockOut(out _) && legacy.State.money == 200, "legacy wages never replay on reload");
+        legacyStore.json = "{\"version\":1,\"money\":0,\"jobTripsLeft\":1,\"tickets\":[]}";
+        legacy = Load(legacyStore);
+        Check(legacy.ClockOut(out _) && legacy.State.money == 100, "legacy completed work is paid on early clock-out");
 
         store = Seed(); w = Load(store); store.fail = true;
         Check(!w.Purchase("double_oops", "disk-full", true, out _, out _) && w.State.money == 100000 && w.Pocket.Length == 0, "failed issue rolls back");
@@ -135,7 +188,7 @@ public static class TicketSystemChecks
             Check(reloaded.Find(bought.id).settled && reloaded.State.money == w.State.money, "real atomic file replacement and reload");
         }
         finally { foreach (string suffix in new[] { "", ".tmp", ".bak" }) if (File.Exists(testPath + suffix)) File.Delete(testPath + suffix); }
-        return $"PASS: {generated} layouts across all 25 payout buckets and 3 locales; masks; purchase/settlement retries; save/reload; disk failure rollback; unlocks/perks/club; savings; free job; collection; atomic file storage.";
+        return $"PASS: {generated} layouts across all 25 payout buckets and 3 locales; masks; purchase/settlement retries; save/reload; disk failure rollback; unlocks/perks/club; savings; clock-in/out; per-box wages; legacy shifts; collection; atomic file storage.";
     }
 
     [MenuItem("Little City/Scratch Tickets/Check Play Loop")]

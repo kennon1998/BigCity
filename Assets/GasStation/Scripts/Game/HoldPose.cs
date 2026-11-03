@@ -5,6 +5,7 @@ using UnityEngine;
 public class HoldPose : MonoBehaviour
 {
     public HeldTicket held;
+    [System.NonSerialized] public StationWork work;
     Animator animator;
     float weight;
 
@@ -12,13 +13,25 @@ public class HoldPose : MonoBehaviour
 
     void OnAnimatorIK(int layer)
     {
-        weight = Mathf.MoveTowards(weight, held != null && held.Holding ? 1f : 0f, Time.deltaTime * 4f);
+        bool carrying = work != null && work.Carrying;
+        weight = Mathf.MoveTowards(weight, carrying || (held != null && held.Holding) ? 1f : 0f, Time.deltaTime * 4f);
+        animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, carrying ? weight : 0);
+        animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, 0);
         animator.SetIKPositionWeight(AvatarIKGoal.RightHand, weight);
-        animator.SetIKRotationWeight(AvatarIKGoal.RightHand, weight * .8f);
+        animator.SetIKRotationWeight(AvatarIKGoal.RightHand, carrying ? 0 : weight * .8f);
         animator.SetIKHintPositionWeight(AvatarIKHint.RightElbow, weight);
         if (weight <= 0f) return;
         var t = transform;
         var neck = animator.GetBoneTransform(HumanBodyBones.Neck);
+        if (carrying)
+        {
+            var chest = animator.GetBoneTransform(HumanBodyBones.Chest);
+            var center = (chest != null ? chest.position : neck.position - t.up * .2f) - t.up * .2f + t.forward * .4f;
+            animator.SetIKPosition(AvatarIKGoal.LeftHand, center - t.right * .23f - t.up * .06f);
+            animator.SetIKPosition(AvatarIKGoal.RightHand, center + t.right * .23f - t.up * .06f);
+            animator.SetIKHintPosition(AvatarIKHint.RightElbow, center + t.right * .42f - t.forward * .25f);
+            return;
+        }
         var target = neck.position + t.forward * .34f + t.right * .13f - t.up * .34f;
         animator.SetIKPosition(AvatarIKGoal.RightHand, target);
         animator.SetIKRotation(AvatarIKGoal.RightHand, Quaternion.LookRotation(t.forward, t.up) * Quaternion.Euler(-20f, 0f, -80f));

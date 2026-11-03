@@ -380,8 +380,8 @@ public static class GasStationSetup
         ctrl.AddParameter("InAir", AnimatorControllerParameterType.Bool);
         // Captured speeds: one stride of each clip covers exactly this ground, so feet stay planted
         var gaits = File.ReadAllText(Root + "/Editor/gs_gait.txt").Split(' ');
-        float walk = float.Parse(gaits[0], CultureInfo.InvariantCulture), capturedRun = float.Parse(gaits[1], CultureInfo.InvariantCulture);
-        const float runRate = 1.15f;
+        const float walkRate = 1.5f, runRate = 1.725f;
+        float walk = float.Parse(gaits[0], CultureInfo.InvariantCulture) * walkRate, capturedRun = float.Parse(gaits[1], CultureInfo.InvariantCulture);
         float run = capturedRun * runRate;
         var loco = ctrl.CreateBlendTreeInController("Locomotion", out var tree);
         tree.blendType = UnityEditor.Animations.BlendTreeType.Simple1D;
@@ -391,6 +391,7 @@ public static class GasStationSetup
         tree.AddChild(MocapClip("Walk"), walk);
         tree.AddChild(MocapClip("Run"), run);
         var kids = tree.children;
+        kids[1].timeScale = walkRate;
         kids[2].timeScale = runRate;
         GaitWalk = walk; GaitRun = run;
         tree.children = kids;
