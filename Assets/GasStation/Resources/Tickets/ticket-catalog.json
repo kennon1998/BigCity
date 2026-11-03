@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "balance_version": "scratch-v1-proposal",
+  "status": "Design proposal; fictional earned game currency; not playtested",
+  "money_encoding": "integer cents as decimal strings",
+  "outcome_weight_total": 10000,
+  "ticket_dimensions_mm": {"width": 80, "height": 120, "thickness": 0.35},
+  "purchase": {"starter_cash_cents": "500", "inventory_capacity": 5, "personal_funds_only_v1": true},
+  "progression": {
+    "rep_per_settled_ticket": 1,
+    "recovery_job": {"payout_cents": "200", "rep": 2, "target_seconds": 30, "entry_cost_cents": "0"},
+    "perk_unlock_rep": 6,
+    "regular_rebate_basis_points": 1000,
+    "collector_rep_per_settled_ticket": 2,
+    "counter_club": {"unlock_rep": 24, "price_cents": "2500", "regular_rebate_basis_points": 1500},
+    "perk_selection": "Regular or Collector, mutually exclusive; snapshot at purchase",
+    "collection": {"settlements_per_family_stamp": 5, "reward": "Cosmetic counter plaque after all four family stamps; no cash or industrial parts"}
+  },
+  "tickets": [
+    {
+      "id": "double_oops", "name": "Double Oops", "slot": 1,
+      "price_cents": "100", "unlock_rep": 0, "max_base_payout_cents": "2000",
+      "art_file": "01-double-oops-concept.png",
+      "palette": {"base": "#1456C5", "accent": "#FFD342", "paper": "#F4E7C7"},
+      "mechanic": "two_matching_pairs",
+      "rule": "Two rows. If the two symbols in a row match, win that row's displayed prize. Add both winning rows. No diagonal or cross-row matches.",
+      "symbol_set": ["coin", "bolt", "star", "bell"],
+      "row_prizes_cents": ["100", "200", "300", "500", "1000", "2000"],
+      "field_ids": ["row_1_symbol_a", "row_1_symbol_b", "row_1_prize", "row_2_symbol_a", "row_2_symbol_b", "row_2_prize"],
+      "example": {"rows": [{"symbols": ["coin", "coin"], "prize_cents": "200"}, {"symbols": ["bell", "bell"], "prize_cents": "300"}], "payout_cents": "500"},
+      "outcomes": [
+        {"payout_cents": "0", "weight": 5000},
+        {"payout_cents": "100", "weight": 3000},
+        {"payout_cents": "200", "weight": 1450},
+        {"payout_cents": "500", "weight": 500},
+        {"payout_cents": "2000", "weight": 50}
+      ]
+    },
+    {
+      "id": "gold_teeth", "name": "Gold Teeth", "slot": 2,
+      "price_cents": "200", "unlock_rep": 4, "max_base_payout_cents": "10000",
+      "art_file": "02-gold-teeth-concept.png",
+      "palette": {"base": "#24201A", "accent": "#E8AE34", "paper": "#F3DFC0"},
+      "mechanic": "count_gold_teeth",
+      "rule": "Reveal all eight teeth. GOLD counts; GAP does not. Count the GOLD teeth and pay exactly one tier, not cumulative tiers.",
+      "payout_by_gold_count_cents": ["0", "0", "0", "200", "400", "800", "2000", "5000", "10000"],
+      "field_ids": ["tooth_1", "tooth_2", "tooth_3", "tooth_4", "tooth_5", "tooth_6", "tooth_7", "tooth_8"],
+      "example": {"teeth": ["GOLD", "GAP", "GOLD", "GOLD", "GAP", "GAP", "GOLD", "GAP"], "payout_cents": "400"},
+      "outcomes": [
+        {"payout_cents": "0", "weight": 5675},
+        {"payout_cents": "200", "weight": 2300},
+        {"payout_cents": "400", "weight": 1300},
+        {"payout_cents": "800", "weight": 550},
+        {"payout_cents": "2000", "weight": 145},
+        {"payout_cents": "5000", "weight": 25},
+        {"payout_cents": "10000", "weight": 5}
+      ]
+    },
+    {
+      "id": "big_maybe", "name": "Big Maybe", "slot": 3,
+      "price_cents": "500", "unlock_rep": 12, "max_base_payout_cents": "25000",
+      "art_file": "03-big-maybe-concept.png",
+      "palette": {"base": "#6724AC", "accent": "#EAC148", "paper": "#F4E5C6"},
+      "mechanic": "match_target_number",
+      "rule": "Match the BIG NUMBER to a number in the six-cell grid. Win only the prize beneath that match. Grid numbers are distinct, so there is at most one match.",
+      "number_min": 1, "number_max": 30, "grid_count": 6,
+      "printed_number_format": "two digits, 01 through 30",
+      "cell_prizes_cents": ["500", "1000", "2500", "10000", "25000"],
+      "field_ids": ["big_number", "cell_1", "cell_2", "cell_3", "cell_4", "cell_5", "cell_6"],
+      "example": {"target": 17, "numbers": [4, 23, 17, 9, 28, 12], "prizes_cents": ["500", "25000", "2500", "1000", "10000", "500"], "payout_cents": "2500"},
+      "outcomes": [
+        {"payout_cents": "0", "weight": 6500},
+        {"payout_cents": "500", "weight": 2200},
+        {"payout_cents": "1000", "weight": 800},
+        {"payout_cents": "2500", "weight": 350},
+        {"payout_cents": "10000", "weight": 130},
+        {"payout_cents": "25000", "weight": 20}
+      ]
+    },
+    {
+      "id": "luck_ish", "name": "Luck-ish", "slot": 4,
+      "price_cents": "1000", "unlock_rep": 24, "max_base_payout_cents": "100000",
+      "art_file": "04-luck-ish-concept.png",
+      "palette": {"base": "#0C7543", "accent": "#E6C34F", "paper": "#F1E7BF"},
+      "mechanic": "sum_times_multiplier",
+      "rule": "Add the four cash leaves, then multiply the total by the center value. Multipliers are x1, x2 or x5. The multiplier applies once to the sum.",
+      "multipliers": [1, 2, 5],
+      "leaf_amounts_cents": ["0", "100", "200", "500", "1000", "2000", "2500", "5000", "10000", "20000", "25000"],
+      "field_ids": ["leaf_upper_left", "leaf_upper_right", "leaf_lower_left", "leaf_lower_right", "center_multiplier"],
+      "example": {"leaves_cents": ["500", "0", "500", "0"], "multiplier": 5, "payout_cents": "5000"},
+      "outcomes": [
+        {"payout_cents": "0", "weight": 7410},
+        {"payout_cents": "1000", "weight": 1200},
+        {"payout_cents": "2000", "weight": 800},
+        {"payout_cents": "5000", "weight": 350},
+        {"payout_cents": "10000", "weight": 155},
+        {"payout_cents": "25000", "weight": 70},
+        {"payout_cents": "100000", "weight": 15}
+      ]
+    }
+  ]
+}

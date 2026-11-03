@@ -1,0 +1,711 @@
+fileFormatVersion: 2
+guid: 14e43a3271c5a0648b56a3426771b4f0
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_asphalt
+    second: {fileID: 2100000, guid: 34eb75e5809a9344182a95d1d3c2779e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_band_red
+    second: {fileID: 2100000, guid: 4f9843957d304744e87ba4108386f4a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_band_teal
+    second: {fileID: 2100000, guid: dc5e94cc038a6ac4980d2aa9528cda39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_bark
+    second: {fileID: 2100000, guid: 949d4a8fe3668ee488bfbf6d04f3f329, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_blade
+    second: {fileID: 2100000, guid: 27de4592f1db8d348bee1c2c4bf291cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_block
+    second: {fileID: 2100000, guid: 218977f50bc78e541a885830a189aaef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_block_ext
+    second: {fileID: 2100000, guid: d356acd91af9e1642973f3d47bbd3bc2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_block_int
+    second: {fileID: 2100000, guid: 2ac17c98d043ef048903c0795d447414, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_cardboard
+    second: {fileID: 2100000, guid: af34373a12c7caa4ebf4d46f51a1d5d4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_ceiling_tile
+    second: {fileID: 2100000, guid: 8c4f5f022e38eed4ea601b4abacc8877, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_brow
+    second: {fileID: 2100000, guid: 651c53d2b6b24fa43b2ad493e6cdfbd6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_eye_white
+    second: {fileID: 2100000, guid: 4b26afde160ebbc4f8395c7182d88f0e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_brows
+    second: {fileID: 2100000, guid: 0b2f15149c8ee934f8139659823584a3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_eyes
+    second: {fileID: 2100000, guid: 12da408b3bc5a954cbdc02d2f7b7d947, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_hair
+    second: {fileID: 2100000, guid: 3e71e642e142f3841bdbf5c7543631bf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_lashes
+    second: {fileID: 2100000, guid: 8d12e0d22ec1644488ac98edfed0dbe5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_pants
+    second: {fileID: 2100000, guid: 2a5e4d376dcc3d640b95162420ab40d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_shirt
+    second: {fileID: 2100000, guid: 26376e1a193f5c146a13745f609c2fa6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_shoes
+    second: {fileID: 2100000, guid: 1917322978f368649b5016f3b328611f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_skin
+    second: {fileID: 2100000, guid: 7f879c242567b984392788ff48132f9b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_sole
+    second: {fileID: 2100000, guid: 8a341ce60d0933643bb59eba805232e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_hair_f
+    second: {fileID: 2100000, guid: df57c8dc4f2165240acd52d57b54c460, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_hair_m
+    second: {fileID: 2100000, guid: a55dbb6c4b623e246af01311f320333f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_iris
+    second: {fileID: 2100000, guid: 04d93b51efcbf9b408c9c87f6f3e4d87, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_lips_f
+    second: {fileID: 2100000, guid: 6066ac170a602584f9aa628b16eb326e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_lips_m
+    second: {fileID: 2100000, guid: 92bf66c466818a04aa7d06edee8e31fb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_brows
+    second: {fileID: 2100000, guid: 19097b08e084086449a5e4b22c1bdc4c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_eyes
+    second: {fileID: 2100000, guid: cf9a3b5f1160ef04596f169f46d830be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_hair
+    second: {fileID: 2100000, guid: e1ff51ac5e2170a4c9cf9442db0f54e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_lashes
+    second: {fileID: 2100000, guid: 5a816a2d150d5ad47b1a95c901b80d5c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_pants
+    second: {fileID: 2100000, guid: a349ff4127497244686bf12f0042376e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_shirt
+    second: {fileID: 2100000, guid: ff856f5851826ab4ea6844d8c304c041, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_shoes
+    second: {fileID: 2100000, guid: f143788ddcc60154db1b619b15c4e875, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_skin
+    second: {fileID: 2100000, guid: ae2ab57169c3c804995c8f152bee7437, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_sole
+    second: {fileID: 2100000, guid: f9e7a5c4844de004a8b0679fa645da1e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_pants
+    second: {fileID: 2100000, guid: 882a929a1f97cf4418bf2236b46019bb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_shoe
+    second: {fileID: 2100000, guid: 58d462e4daa7b574ebbaaeb5978f20a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_skin_f
+    second: {fileID: 2100000, guid: 5bb1af4768c5f004c89867343b2db1d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_skin_m
+    second: {fileID: 2100000, guid: 777b7b5794dbca84eaa26655715ede44, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_sole
+    second: {fileID: 2100000, guid: ddeb6250e1fd46c4e83a970019590ab0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_tee
+    second: {fileID: 2100000, guid: e5491a0579288f94dae11746d5bee4cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_col_siding_0
+    second: {fileID: 2100000, guid: d20329ccd523d1f4cb2fd57c3d23f75f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_col_siding_1
+    second: {fileID: 2100000, guid: f98bdcdf085369646b7605160c10fa05, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_col_siding_4
+    second: {fileID: 2100000, guid: 1c6cb3c102639f24ebaec66bd1241557, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_col_siding_5
+    second: {fileID: 2100000, guid: a50b3641d2997ec4dbc11d198c7b18cc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_concrete
+    second: {fileID: 2100000, guid: ab731bf9f36c1eb498a2f207302a31af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_cooler_glow
+    second: {fileID: 2100000, guid: 3e378f9da1caafe45b8038ba84d95f7d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_cork
+    second: {fileID: 2100000, guid: b1b09d0d763078b41a204b76993e99f0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_counter_red
+    second: {fileID: 2100000, guid: 9fb596097d015f14db409cd5856a6d04, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_counter_top
+    second: {fileID: 2100000, guid: 4fa521c0ca26c914885756b8923d632a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_curtain
+    second: {fileID: 2100000, guid: 17d605a6501b2cf4090cef43aa8daa6e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_dark
+    second: {fileID: 2100000, guid: f787b49de97d9a044ba20105032722b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_deck_wood
+    second: {fileID: 2100000, guid: 750d98113ed26b04fa4ccb41e8cd59bc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_dirt
+    second: {fileID: 2100000, guid: 2e5cdc6cafcdb854a806252afaa1d3e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door
+    second: {fileID: 2100000, guid: 814171b0c489e31478e5d1abc3342e6b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_0
+    second: {fileID: 2100000, guid: 4dc3f06b57b6a5345b3b00e76138f12a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_1
+    second: {fileID: 2100000, guid: f22031204866b9446874c8990cf22666, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_2
+    second: {fileID: 2100000, guid: 9f40481db3517fe4c994df7fc3cb661f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_3
+    second: {fileID: 2100000, guid: bf7310989feb9e145b0c112d51269665, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_4
+    second: {fileID: 2100000, guid: 45c24d48c4bfd5c459c49343d4ce7eeb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_green
+    second: {fileID: 2100000, guid: 76f054d49b8dfbd4b814c59d2c7e5d02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_mustard
+    second: {fileID: 2100000, guid: deb3bcfbfc1d451489673e1f497e87d2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_navy
+    second: {fileID: 2100000, guid: 8038fdfd22c71a849ac7d042b4f59cdd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_red
+    second: {fileID: 2100000, guid: 3e581bff5db99a94bb868c0d71d4db86, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_dumpster
+    second: {fileID: 2100000, guid: 199a7492238f8114996e89dc8ba828b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_flower_pink
+    second: {fileID: 2100000, guid: b32a8a0bd63948b409013d7e2fa51783, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_flower_w
+    second: {fileID: 2100000, guid: 6aa7641f96c18334ab8bff05d710efda, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_flower_y
+    second: {fileID: 2100000, guid: c1c063d7c86d3e94a91c2d29db9e3d50, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_glass
+    second: {fileID: 2100000, guid: 6ec370d03650f5d47a4690fcec631ef5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_gold_trim
+    second: {fileID: 2100000, guid: 6534cfb0dd3008744b378e0a0d647813, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_gravel
+    second: {fileID: 2100000, guid: 187dfbab10bd0b341b0ac54a08cbbef9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_hedge
+    second: {fileID: 2100000, guid: 4ecc4a598e1b10543a6eb494024480cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_house_brick
+    second: {fileID: 2100000, guid: dcd53a94187b5ef4b98aa6d9438fed11, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_house_glass
+    second: {fileID: 2100000, guid: 4e635921222eb52498e4fd53b225c213, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_lcd
+    second: {fileID: 2100000, guid: 07f8b140208119b40adbe26e4021d24e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_leaf
+    second: {fileID: 2100000, guid: 4a24ec9bc9e1afd43aa8fc72418c3063, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_light_panel
+    second: {fileID: 2100000, guid: 7a809e8be7ab32945b02a58df94a2578, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_lot_dirt
+    second: {fileID: 2100000, guid: 08d9b187489903841983c54e0e3b9a20, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_mat
+    second: {fileID: 2100000, guid: 0623f84a2cec50c4597ef831bfd94511, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_mulch
+    second: {fileID: 2100000, guid: 39704a310c406cb4ebcb40423bc4eb36, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_paint_blue
+    second: {fileID: 2100000, guid: 03478d1418759ee4a96187d9fef2ad95, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_paint_white
+    second: {fileID: 2100000, guid: 0cd49fdf3b4723044b09b8fae124e5b1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_paint_yellow
+    second: {fileID: 2100000, guid: 2c83d4782e94bd448a1cc4f462f0808e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_patch_asphalt
+    second: {fileID: 2100000, guid: c1152d89a70e033409dc4b0ad4d58993, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_placeholder
+    second: {fileID: 2100000, guid: b52a651ab2f287b43b9ca73ffb49886e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_pole
+    second: {fileID: 2100000, guid: 253582b505935284ebdbc8d8957ea719, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_products
+    second: {fileID: 2100000, guid: ea447fe7bdbcaa649a4dc180a25d7138, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_props
+    second: {fileID: 2100000, guid: 7595d47870b089a44bf8c37d477bdcbe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_pump_steel
+    second: {fileID: 2100000, guid: 374ae9753a3c63d45b223648c637c226, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_red
+    second: {fileID: 2100000, guid: 77a5d60b7162309459413453ee582c7c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_road
+    second: {fileID: 2100000, guid: b828d900c5040504f84df8669c5569b4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_rubber
+    second: {fileID: 2100000, guid: 6b77020a337b0ae449ae0ed30a2bbfb9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_safety_yellow
+    second: {fileID: 2100000, guid: 744b57c7e9cf0444fb66293853084007, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_shelf_paint
+    second: {fileID: 2100000, guid: db36ac4c000569a43aeee9bd860b80e1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_shingle_0
+    second: {fileID: 2100000, guid: 8fe420faf9d492146b44be5f1e7bf946, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_shingle_1
+    second: {fileID: 2100000, guid: 22889c02cee38da4c9ef86bc6f3c7148, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_shingle_2
+    second: {fileID: 2100000, guid: 744bd7ba93e93084fb0af71f8c97e78d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_shutter_brown
+    second: {fileID: 2100000, guid: 80de238022c7d824aa8b198f6551825e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_shutter_navy
+    second: {fileID: 2100000, guid: da7c1e2946d0a494998d81bef6d1ff9f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_slate
+    second: {fileID: 2100000, guid: 5781131af4fba65448e2c4b32aed6e51, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_soffit
+    second: {fileID: 2100000, guid: 80a92d79a0117dd4abfb84144a9a0dd7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_spl_siding_0
+    second: {fileID: 2100000, guid: 031b938200aa6fc4eaf918a9b1d04ff3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_spl_siding_1
+    second: {fileID: 2100000, guid: 739c371c928c7014e937f5034c15b618, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_spl_siding_2
+    second: {fileID: 2100000, guid: 555df897f02dfed4896871b122d25f6f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_spl_siding_3
+    second: {fileID: 2100000, guid: 35b3616c8323f6747ba4bb562d4008c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_steel
+    second: {fileID: 2100000, guid: 834bd714c7fdd4542b8207bb11eedd03, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_stock_c
+    second: {fileID: 2100000, guid: 33b9a0d348e64774da5c42f16db398dc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_stock_d
+    second: {fileID: 2100000, guid: a5f9f5fad0a0ea64aad322b8d0ed5516, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_straw
+    second: {fileID: 2100000, guid: 7c2b497c18f16ce46baeb52f4d708132, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_teal
+    second: {fileID: 2100000, guid: 871022c47efc0be4dad3dce8648aaf04, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_terracotta
+    second: {fileID: 2100000, guid: 0e527d7065ae9604f9d7c1f991f6c8ae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_terrain
+    second: {fileID: 2100000, guid: 8aee44b45a976e642ad3d4e520228fe6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_tile
+    second: {fileID: 2100000, guid: f742e817e50e6d74d838fd64f1feb9c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_trim
+    second: {fileID: 2100000, guid: 59744ea45ba501444b175270467a440b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_wall_lamp
+    second: {fileID: 2100000, guid: f4fe79a54afa3764db65c3e5159d62f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_water
+    second: {fileID: 2100000, guid: 34e9098358c367f49a107f4c3a422e43, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_weed_leaf
+    second: {fileID: 2100000, guid: cce767526dc15384980bd398364dcd1e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_white
+    second: {fileID: 2100000, guid: 588de026f776696499ba8c008c84a128, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_wood
+    second: {fileID: 2100000, guid: 64b0ee1b2795ef844943e6817d23f7df, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 80
+    normalImportMode: 1
+    tangentImportMode: 2
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

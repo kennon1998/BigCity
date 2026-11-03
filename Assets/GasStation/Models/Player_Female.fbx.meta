@@ -1,0 +1,1482 @@
+fileFormatVersion: 2
+guid: a47dd586f0242a943b82e9ca3a867d32
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_asphalt
+    second: {fileID: 2100000, guid: 34eb75e5809a9344182a95d1d3c2779e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_band_red
+    second: {fileID: 2100000, guid: 4f9843957d304744e87ba4108386f4a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_band_teal
+    second: {fileID: 2100000, guid: dc5e94cc038a6ac4980d2aa9528cda39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_bark
+    second: {fileID: 2100000, guid: 949d4a8fe3668ee488bfbf6d04f3f329, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_blade
+    second: {fileID: 2100000, guid: 27de4592f1db8d348bee1c2c4bf291cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_block
+    second: {fileID: 2100000, guid: 218977f50bc78e541a885830a189aaef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_block_ext
+    second: {fileID: 2100000, guid: d356acd91af9e1642973f3d47bbd3bc2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_block_int
+    second: {fileID: 2100000, guid: 2ac17c98d043ef048903c0795d447414, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_cardboard
+    second: {fileID: 2100000, guid: af34373a12c7caa4ebf4d46f51a1d5d4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_ceiling_tile
+    second: {fileID: 2100000, guid: 8c4f5f022e38eed4ea601b4abacc8877, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_brow
+    second: {fileID: 2100000, guid: 651c53d2b6b24fa43b2ad493e6cdfbd6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_eye_white
+    second: {fileID: 2100000, guid: 4b26afde160ebbc4f8395c7182d88f0e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_brows
+    second: {fileID: 2100000, guid: 0b2f15149c8ee934f8139659823584a3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_eyes
+    second: {fileID: 2100000, guid: 12da408b3bc5a954cbdc02d2f7b7d947, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_hair
+    second: {fileID: 2100000, guid: 3e71e642e142f3841bdbf5c7543631bf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_lashes
+    second: {fileID: 2100000, guid: 8d12e0d22ec1644488ac98edfed0dbe5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_pants
+    second: {fileID: 2100000, guid: 2a5e4d376dcc3d640b95162420ab40d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_shirt
+    second: {fileID: 2100000, guid: 26376e1a193f5c146a13745f609c2fa6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_shoes
+    second: {fileID: 2100000, guid: 1917322978f368649b5016f3b328611f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_skin
+    second: {fileID: 2100000, guid: 7f879c242567b984392788ff48132f9b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_f_sole
+    second: {fileID: 2100000, guid: 8a341ce60d0933643bb59eba805232e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_hair_f
+    second: {fileID: 2100000, guid: df57c8dc4f2165240acd52d57b54c460, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_hair_m
+    second: {fileID: 2100000, guid: a55dbb6c4b623e246af01311f320333f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_iris
+    second: {fileID: 2100000, guid: 04d93b51efcbf9b408c9c87f6f3e4d87, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_lips_f
+    second: {fileID: 2100000, guid: 6066ac170a602584f9aa628b16eb326e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_lips_m
+    second: {fileID: 2100000, guid: 92bf66c466818a04aa7d06edee8e31fb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_brows
+    second: {fileID: 2100000, guid: 19097b08e084086449a5e4b22c1bdc4c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_eyes
+    second: {fileID: 2100000, guid: cf9a3b5f1160ef04596f169f46d830be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_hair
+    second: {fileID: 2100000, guid: e1ff51ac5e2170a4c9cf9442db0f54e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_lashes
+    second: {fileID: 2100000, guid: 5a816a2d150d5ad47b1a95c901b80d5c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_pants
+    second: {fileID: 2100000, guid: a349ff4127497244686bf12f0042376e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_shirt
+    second: {fileID: 2100000, guid: ff856f5851826ab4ea6844d8c304c041, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_shoes
+    second: {fileID: 2100000, guid: f143788ddcc60154db1b619b15c4e875, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_skin
+    second: {fileID: 2100000, guid: ae2ab57169c3c804995c8f152bee7437, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_m_sole
+    second: {fileID: 2100000, guid: f9e7a5c4844de004a8b0679fa645da1e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_pants
+    second: {fileID: 2100000, guid: 882a929a1f97cf4418bf2236b46019bb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_shoe
+    second: {fileID: 2100000, guid: 58d462e4daa7b574ebbaaeb5978f20a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_skin_f
+    second: {fileID: 2100000, guid: 5bb1af4768c5f004c89867343b2db1d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_skin_m
+    second: {fileID: 2100000, guid: 777b7b5794dbca84eaa26655715ede44, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_char_tee
+    second: {fileID: 2100000, guid: e5491a0579288f94dae11746d5bee4cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_col_siding_0
+    second: {fileID: 2100000, guid: d20329ccd523d1f4cb2fd57c3d23f75f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_col_siding_1
+    second: {fileID: 2100000, guid: f98bdcdf085369646b7605160c10fa05, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_col_siding_4
+    second: {fileID: 2100000, guid: 1c6cb3c102639f24ebaec66bd1241557, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_col_siding_5
+    second: {fileID: 2100000, guid: a50b3641d2997ec4dbc11d198c7b18cc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_concrete
+    second: {fileID: 2100000, guid: ab731bf9f36c1eb498a2f207302a31af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_cooler_glow
+    second: {fileID: 2100000, guid: 3e378f9da1caafe45b8038ba84d95f7d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_cork
+    second: {fileID: 2100000, guid: b1b09d0d763078b41a204b76993e99f0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_counter_red
+    second: {fileID: 2100000, guid: 9fb596097d015f14db409cd5856a6d04, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_counter_top
+    second: {fileID: 2100000, guid: 4fa521c0ca26c914885756b8923d632a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_curtain
+    second: {fileID: 2100000, guid: 17d605a6501b2cf4090cef43aa8daa6e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_dark
+    second: {fileID: 2100000, guid: f787b49de97d9a044ba20105032722b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_deck_wood
+    second: {fileID: 2100000, guid: 750d98113ed26b04fa4ccb41e8cd59bc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_dirt
+    second: {fileID: 2100000, guid: 2e5cdc6cafcdb854a806252afaa1d3e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door
+    second: {fileID: 2100000, guid: 814171b0c489e31478e5d1abc3342e6b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_0
+    second: {fileID: 2100000, guid: 4dc3f06b57b6a5345b3b00e76138f12a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_1
+    second: {fileID: 2100000, guid: f22031204866b9446874c8990cf22666, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_2
+    second: {fileID: 2100000, guid: 9f40481db3517fe4c994df7fc3cb661f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_3
+    second: {fileID: 2100000, guid: bf7310989feb9e145b0c112d51269665, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_4
+    second: {fileID: 2100000, guid: 45c24d48c4bfd5c459c49343d4ce7eeb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_green
+    second: {fileID: 2100000, guid: 76f054d49b8dfbd4b814c59d2c7e5d02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_mustard
+    second: {fileID: 2100000, guid: deb3bcfbfc1d451489673e1f497e87d2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_navy
+    second: {fileID: 2100000, guid: 8038fdfd22c71a849ac7d042b4f59cdd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_door_red
+    second: {fileID: 2100000, guid: 3e581bff5db99a94bb868c0d71d4db86, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_dumpster
+    second: {fileID: 2100000, guid: 199a7492238f8114996e89dc8ba828b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_flower_pink
+    second: {fileID: 2100000, guid: b32a8a0bd63948b409013d7e2fa51783, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_flower_w
+    second: {fileID: 2100000, guid: 6aa7641f96c18334ab8bff05d710efda, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_flower_y
+    second: {fileID: 2100000, guid: c1c063d7c86d3e94a91c2d29db9e3d50, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_glass
+    second: {fileID: 2100000, guid: 6ec370d03650f5d47a4690fcec631ef5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_gold_trim
+    second: {fileID: 2100000, guid: 6534cfb0dd3008744b378e0a0d647813, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_gravel
+    second: {fileID: 2100000, guid: 187dfbab10bd0b341b0ac54a08cbbef9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_hedge
+    second: {fileID: 2100000, guid: 4ecc4a598e1b10543a6eb494024480cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_house_brick
+    second: {fileID: 2100000, guid: dcd53a94187b5ef4b98aa6d9438fed11, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_house_glass
+    second: {fileID: 2100000, guid: 4e635921222eb52498e4fd53b225c213, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_lcd
+    second: {fileID: 2100000, guid: 07f8b140208119b40adbe26e4021d24e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_leaf
+    second: {fileID: 2100000, guid: 4a24ec9bc9e1afd43aa8fc72418c3063, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_light_panel
+    second: {fileID: 2100000, guid: 7a809e8be7ab32945b02a58df94a2578, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_mat
+    second: {fileID: 2100000, guid: 0623f84a2cec50c4597ef831bfd94511, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_mulch
+    second: {fileID: 2100000, guid: 39704a310c406cb4ebcb40423bc4eb36, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_paint_blue
+    second: {fileID: 2100000, guid: 03478d1418759ee4a96187d9fef2ad95, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_paint_white
+    second: {fileID: 2100000, guid: 0cd49fdf3b4723044b09b8fae124e5b1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_paint_yellow
+    second: {fileID: 2100000, guid: 2c83d4782e94bd448a1cc4f462f0808e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_patch_asphalt
+    second: {fileID: 2100000, guid: c1152d89a70e033409dc4b0ad4d58993, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_placeholder
+    second: {fileID: 2100000, guid: b52a651ab2f287b43b9ca73ffb49886e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_pole
+    second: {fileID: 2100000, guid: 253582b505935284ebdbc8d8957ea719, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_products
+    second: {fileID: 2100000, guid: ea447fe7bdbcaa649a4dc180a25d7138, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_props
+    second: {fileID: 2100000, guid: 7595d47870b089a44bf8c37d477bdcbe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_pump_steel
+    second: {fileID: 2100000, guid: 374ae9753a3c63d45b223648c637c226, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_red
+    second: {fileID: 2100000, guid: 77a5d60b7162309459413453ee582c7c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_road
+    second: {fileID: 2100000, guid: b828d900c5040504f84df8669c5569b4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_rubber
+    second: {fileID: 2100000, guid: 6b77020a337b0ae449ae0ed30a2bbfb9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_safety_yellow
+    second: {fileID: 2100000, guid: 744b57c7e9cf0444fb66293853084007, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_shelf_paint
+    second: {fileID: 2100000, guid: db36ac4c000569a43aeee9bd860b80e1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_shingle_0
+    second: {fileID: 2100000, guid: 8fe420faf9d492146b44be5f1e7bf946, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_shingle_1
+    second: {fileID: 2100000, guid: 22889c02cee38da4c9ef86bc6f3c7148, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_shingle_2
+    second: {fileID: 2100000, guid: 744bd7ba93e93084fb0af71f8c97e78d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_shutter_brown
+    second: {fileID: 2100000, guid: 80de238022c7d824aa8b198f6551825e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_shutter_navy
+    second: {fileID: 2100000, guid: da7c1e2946d0a494998d81bef6d1ff9f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_slate
+    second: {fileID: 2100000, guid: 5781131af4fba65448e2c4b32aed6e51, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_soffit
+    second: {fileID: 2100000, guid: 80a92d79a0117dd4abfb84144a9a0dd7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_spl_siding_0
+    second: {fileID: 2100000, guid: 031b938200aa6fc4eaf918a9b1d04ff3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_spl_siding_1
+    second: {fileID: 2100000, guid: 739c371c928c7014e937f5034c15b618, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_spl_siding_2
+    second: {fileID: 2100000, guid: 555df897f02dfed4896871b122d25f6f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_spl_siding_3
+    second: {fileID: 2100000, guid: 35b3616c8323f6747ba4bb562d4008c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_steel
+    second: {fileID: 2100000, guid: 834bd714c7fdd4542b8207bb11eedd03, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_stock_c
+    second: {fileID: 2100000, guid: 33b9a0d348e64774da5c42f16db398dc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_stock_d
+    second: {fileID: 2100000, guid: a5f9f5fad0a0ea64aad322b8d0ed5516, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_straw
+    second: {fileID: 2100000, guid: 7c2b497c18f16ce46baeb52f4d708132, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_teal
+    second: {fileID: 2100000, guid: 871022c47efc0be4dad3dce8648aaf04, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_terracotta
+    second: {fileID: 2100000, guid: 0e527d7065ae9604f9d7c1f991f6c8ae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_terrain
+    second: {fileID: 2100000, guid: 8aee44b45a976e642ad3d4e520228fe6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_tile
+    second: {fileID: 2100000, guid: f742e817e50e6d74d838fd64f1feb9c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_trim
+    second: {fileID: 2100000, guid: 59744ea45ba501444b175270467a440b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_wall_lamp
+    second: {fileID: 2100000, guid: f4fe79a54afa3764db65c3e5159d62f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_water
+    second: {fileID: 2100000, guid: 34e9098358c367f49a107f4c3a422e43, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_weed_leaf
+    second: {fileID: 2100000, guid: cce767526dc15384980bd398364dcd1e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_white
+    second: {fileID: 2100000, guid: 588de026f776696499ba8c008c84a128, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GS_wood
+    second: {fileID: 2100000, guid: 64b0ee1b2795ef844943e6817d23f7df, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 80
+    normalImportMode: 1
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human:
+    - boneName: mixamorig:Hips
+      humanName: Hips
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftUpLeg
+      humanName: LeftUpperLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightUpLeg
+      humanName: RightUpperLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftLeg
+      humanName: LeftLowerLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightLeg
+      humanName: RightLowerLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftFoot
+      humanName: LeftFoot
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightFoot
+      humanName: RightFoot
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:Spine
+      humanName: Spine
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:Spine1
+      humanName: Chest
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:Neck
+      humanName: Neck
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:Head
+      humanName: Head
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftShoulder
+      humanName: LeftShoulder
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightShoulder
+      humanName: RightShoulder
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftArm
+      humanName: LeftUpperArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightArm
+      humanName: RightUpperArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftForeArm
+      humanName: LeftLowerArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightForeArm
+      humanName: RightLowerArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHand
+      humanName: LeftHand
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHand
+      humanName: RightHand
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftToeBase
+      humanName: LeftToes
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightToeBase
+      humanName: RightToes
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandThumb1
+      humanName: Left Thumb Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandThumb2
+      humanName: Left Thumb Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandThumb3
+      humanName: Left Thumb Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandIndex1
+      humanName: Left Index Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandIndex2
+      humanName: Left Index Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandIndex3
+      humanName: Left Index Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandMiddle1
+      humanName: Left Middle Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandMiddle2
+      humanName: Left Middle Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandMiddle3
+      humanName: Left Middle Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandRing1
+      humanName: Left Ring Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandRing2
+      humanName: Left Ring Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandRing3
+      humanName: Left Ring Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandPinky1
+      humanName: Left Little Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandPinky2
+      humanName: Left Little Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:LeftHandPinky3
+      humanName: Left Little Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandThumb1
+      humanName: Right Thumb Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandThumb2
+      humanName: Right Thumb Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandThumb3
+      humanName: Right Thumb Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandIndex1
+      humanName: Right Index Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandIndex2
+      humanName: Right Index Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandIndex3
+      humanName: Right Index Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandMiddle1
+      humanName: Right Middle Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandMiddle2
+      humanName: Right Middle Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandMiddle3
+      humanName: Right Middle Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandRing1
+      humanName: Right Ring Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandRing2
+      humanName: Right Ring Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandRing3
+      humanName: Right Ring Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandPinky1
+      humanName: Right Little Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandPinky2
+      humanName: Right Little Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:RightHandPinky3
+      humanName: Right Little Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: mixamorig:Spine2
+      humanName: UpperChest
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    skeleton:
+    - name: Player_Female(Clone)
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Player_Female_Body
+      parentName: Player_Female(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Player_Female_Eyes
+      parentName: Player_Female(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Player_Female_Hair
+      parentName: Player_Female(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Player_Female_Lashes
+      parentName: Player_Female(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Player_Female_Pants
+      parentName: Player_Female(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Player_Female_Rig
+      parentName: Player_Female(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: mixamorig:Root
+      parentName: Player_Female_Rig
+      position: {x: -0, y: -0.00010616332, z: 0.01739621}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: mixamorig:Hips
+      parentName: mixamorig:Root
+      position: {x: -0, y: -0.02146635, z: 0.87988555}
+      rotation: {x: 0.4559878, y: 0, z: -0, w: 0.88998604}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: mixamorig:Spine
+      parentName: mixamorig:Hips
+      position: {x: -0, y: 0.07660352, z: -0.000000013038516}
+      rotation: {x: 0.45080334, y: 0, z: -0, w: 0.8926233}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: mixamorig:Spine1
+      parentName: mixamorig:Spine
+      position: {x: -0, y: 0.06754382, z: 0.000000013737008}
+      rotation: {x: -0.081223205, y: 0, z: -0, w: 0.99669594}
+      scale: {x: 1, y: 1, z: 1}
+    - name: mixamorig:LeftBreast
+      parentName: mixamorig:Spine1
+      position: {x: -0, y: 0.24622133, z: -0.030761985}
+      rotation: {x: -0.29103556, y: 0.66280353, z: 0.67766094, w: 0.12948142}
+      scale: {x: 1, y: 1, z: 1.0000001}
+    - name: mixamorig:RightBreast
+      parentName: mixamorig:Spine1
+      position: {x: -0, y: 0.24622133, z: -0.030761985}
+      rotation: {x: 0.29103556, y: 0.66280353, z: 0.67766094, w: -0.12948142}
+      scale: {x: 1, y: 1, z: 1.0000001}
+    - name: mixamorig:Spine2
+      parentName: mixamorig:Spine1
+      position: {x: -0, y: 0.08916953, z: -0.0000000037252903}
+      rotation: {x: -0.09656068, y: 0, z: -0, w: 0.9953271}
+      scale: {x: 1, y: 1, z: 1}
+    - name: mixamorig:LeftShoulder
+      parentName: mixamorig:Spine2
+      position: {x: -0.025186252, y: 0.23780292, z: 0.021607595}
+      rotation: {x: -0.0065396004, y: -0.0049249474, z: 0.7523896, w: 0.6586675}
+      scale: {x: 1, y: 1, z: 0.9999999}
+    - name: mixamorig:LeftArm
+      parentName: mixamorig:LeftShoulder
+      position: {x: 0.00000003684545, y: 0.13654545, z: -0.0000000114087015}
+      rotation: {x: 0.007733375, y: -0.0067598294, z: -0.06631617, w: 0.9977458}
+      scale: {x: 0.99999994, y: 1, z: 0.99999994}
+    - name: mixamorig:LeftForeArm
+      parentName: mixamorig:LeftArm
+      position: {x: -0.00000011892089, y: 0.24406418, z: 0.000000006989243}
+      rotation: {x: 0.00000001806791, y: 0.023522714, z: 0.000000004933824, w: 0.9997233}
+      scale: {x: 1, y: 0.9999999, z: 1}
+    - name: mixamorig:LeftHand
+      parentName: mixamorig:LeftForeArm
+      position: {x: 0.00000012704584, y: 0.22637519, z: -0.000000065402794}
+      rotation: {x: -0.00000010338248, y: -0.4279379, z: 0.000000039134477, w: 0.9038081}
+      scale: {x: 0.9999999, y: 0.99999994, z: 0.99999994}
+    - name: mixamorig:LeftHandIndex1
+      parentName: mixamorig:LeftHand
+      position: {x: 0.011703331, y: 0.09770794, z: 0.0090233665}
+      rotation: {x: 0.03377947, y: -0.48857927, z: 0.022574, w: 0.8715731}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: mixamorig:LeftHandIndex2
+      parentName: mixamorig:LeftHandIndex1
+      position: {x: 0.000000011175871, y: 0.023899734, z: -0.0000001527369}
+      rotation: {x: 0.03788554, y: -0.005145429, z: -0.0015943326, w: 0.9992676}
+      scale: {x: 0.9999998, y: 0.9999998, z: 1}
+    - name: mixamorig:LeftHandIndex3
+      parentName: mixamorig:LeftHandIndex2
+      position: {x: -0, y: 0.021330085, z: -0.000000055879354}
+      rotation: {x: 0.065213874, y: 0.0023632685, z: -0.021126306, w: 0.99764484}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: mixamorig:LeftHandMiddle1
+      parentName: mixamorig:LeftHand
+      position: {x: -0.0024486878, y: 0.09396853, z: -0.010834776}
+      rotation: {x: 0.013769232, y: -0.42572093, z: 0.085657455, w: 0.9006858}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: mixamorig:LeftHandMiddle2
+      parentName: mixamorig:LeftHandMiddle1
+      position: {x: -0.000000010477379, y: 0.031507764, z: 0.000000044499757}
+      rotation: {x: 0.031771686, y: -0.0030051463, z: -0.025295805, w: 0.99917054}
+      scale: {x: 0.9999999, y: 0.99999994, z: 0.99999994}
+    - name: mixamorig:LeftHandMiddle3
+      parentName: mixamorig:LeftHandMiddle2
+      position: {x: -0.000000006359187, y: 0.025867932, z: -0.00000011391512}
+      rotation: {x: 0.07186468, y: 0.00056667824, z: 0.00814439, w: 0.99738103}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.9999998}
+    - name: mixamorig:LeftHandPinky1
+      parentName: mixamorig:LeftHand
+      position: {x: -0.030097382, y: 0.077182084, z: -0.03031669}
+      rotation: {x: -0.027335536, y: -0.32780516, z: 0.09948418, w: 0.939095}
+      scale: {x: 0.9999998, y: 0.9999999, z: 0.9999999}
+    - name: mixamorig:LeftHandPinky2
+      parentName: mixamorig:LeftHandPinky1
+      position: {x: 0.000000020489097, y: 0.019765344, z: -0.0000001527369}
+      rotation: {x: 0.037077084, y: -0.00037112832, z: -0.012740608, w: 0.9992311}
+      scale: {x: 1, y: 1, z: 1}
+    - name: mixamorig:LeftHandPinky3
+      parentName: mixamorig:LeftHandPinky2
+      position: {x: 0.000000026077032, y: 0.014555187, z: -0.00000018347055}
+      rotation: {x: -0.0060395375, y: 0.0040639816, z: 0.012644899, w: 0.99989355}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: mixamorig:LeftHandRing1
+      parentName: mixamorig:LeftHand
+      position: {x: -0.015022088, y: 0.08713921, z: -0.022647783}
+      rotation: {x: -0.013437119, y: -0.4141314, z: 0.10407494, w: 0.90414774}
+      scale: {x: 0.99999994, y: 0.99999994, z: 1.0000001}
+    - name: mixamorig:LeftHandRing2
+      parentName: mixamorig:LeftHandRing1
+      position: {x: 0.000000022351742, y: 0.027724065, z: 0.000000048719812}
+      rotation: {x: 0.03297397, y: 0.0056369286, z: -0.02206093, w: 0.99919677}
+      scale: {x: 0.99999994, y: 1, z: 0.99999994}
+    - name: mixamorig:LeftHandRing3
+      parentName: mixamorig:LeftHandRing2
+      position: {x: 0.0000000055879354, y: 0.02298399, z: -0.000000012572855}
+      rotation: {x: 0.06055415, y: -0.001552515, z: 0.025644647, w: 0.9978342}
+      scale: {x: 1, y: 1, z: 1}
+    - name: mixamorig:LeftHandThumb1
+      parentName: mixamorig:LeftHand
+      position: {x: 0.012890321, y: 0.03641428, z: 0.014103839}
+      rotation: {x: 0.012051171, y: 0.7473404, z: 0.35391498, w: -0.5622112}
+      scale: {x: 1, y: 0.9999998, z: 0.99999994}
+    - name: mixamorig:LeftHandThumb2
+      parentName: mixamorig:LeftHandThumb1
+      position: {x: -0.000000020954758, y: 0.028697167, z: 0.000000011175871}
+      rotation: {x: 0.013589159, y: 0.0082259765, z: 0.030606102, w: 0.99940526}
+      scale: {x: 0.99999994, y: 1, z: 1}
+    - name: mixamorig:LeftHandThumb3
+      parentName: mixamorig:LeftHandThumb2
+      position: {x: 0.000000077299774, y: 0.033413477, z: -0.000000014901161}
+      rotation: {x: 0.1445646, y: 0.019811982, z: 0.028555503, w: 0.9888848}
+      scale: {x: 1, y: 0.9999998, z: 1}
+    - name: mixamorig:RightShoulder
+      parentName: mixamorig:Spine2
+      position: {x: 0.025186252, y: 0.23780292, z: 0.021607595}
+      rotation: {x: -0.0065396004, y: 0.0049249474, z: -0.7523896, w: 0.6586675}
+      scale: {x: 1, y: 1, z: 0.9999999}
+    - name: mixamorig:RightArm
+      parentName: mixamorig:RightShoulder
+      position: {x: -0.00000003684545, y: 0.13654545, z: -0.0000000114087015}
+      rotation: {x: 0.007733375, y: 0.0067598294, z: 0.06631617, w: 0.9977458}
+      scale: {x: 0.99999994, y: 1, z: 0.99999994}
+    - name: mixamorig:RightForeArm
+      parentName: mixamorig:RightArm
+      position: {x: 0.00000011892089, y: 0.24406418, z: 0.000000006989243}
+      rotation: {x: 0.00000001806791, y: -0.023522714, z: -0.000000004933824, w: 0.9997233}
+      scale: {x: 1, y: 0.9999999, z: 1}
+    - name: mixamorig:RightHand
+      parentName: mixamorig:RightForeArm
+      position: {x: -0.00000012704584, y: 0.22637519, z: -0.000000065402794}
+      rotation: {x: -0.00000010338248, y: 0.4279379, z: -0.000000039134477, w: 0.9038081}
+      scale: {x: 0.9999999, y: 0.99999994, z: 0.99999994}
+    - name: mixamorig:RightHandIndex1
+      parentName: mixamorig:RightHand
+      position: {x: -0.011703331, y: 0.09770794, z: 0.0090233665}
+      rotation: {x: 0.03377947, y: 0.48857927, z: -0.022574, w: 0.8715731}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: mixamorig:RightHandIndex2
+      parentName: mixamorig:RightHandIndex1
+      position: {x: -0.000000011175871, y: 0.023899734, z: -0.0000001527369}
+      rotation: {x: 0.03788554, y: 0.005145429, z: 0.0015943326, w: 0.9992676}
+      scale: {x: 0.9999998, y: 0.9999998, z: 1}
+    - name: mixamorig:RightHandIndex3
+      parentName: mixamorig:RightHandIndex2
+      position: {x: -0, y: 0.021330085, z: -0.000000055879354}
+      rotation: {x: 0.065213874, y: -0.0023632685, z: 0.021126306, w: 0.99764484}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: mixamorig:RightHandMiddle1
+      parentName: mixamorig:RightHand
+      position: {x: 0.0024486878, y: 0.09396853, z: -0.010834776}
+      rotation: {x: 0.013769232, y: 0.42572093, z: -0.085657455, w: 0.9006858}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: mixamorig:RightHandMiddle2
+      parentName: mixamorig:RightHandMiddle1
+      position: {x: 0.000000010477379, y: 0.031507764, z: 0.000000044499757}
+      rotation: {x: 0.031771686, y: 0.0030051463, z: 0.025295805, w: 0.99917054}
+      scale: {x: 0.9999999, y: 0.99999994, z: 0.99999994}
+    - name: mixamorig:RightHandMiddle3
+      parentName: mixamorig:RightHandMiddle2
+      position: {x: 0.000000006359187, y: 0.025867932, z: -0.00000011391512}
+      rotation: {x: 0.07186468, y: -0.00056667824, z: -0.00814439, w: 0.99738103}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.9999998}
+    - name: mixamorig:RightHandPinky1
+      parentName: mixamorig:RightHand
+      position: {x: 0.030097382, y: 0.077182084, z: -0.03031669}
+      rotation: {x: -0.027335536, y: 0.32780516, z: -0.09948418, w: 0.939095}
+      scale: {x: 0.9999998, y: 0.9999999, z: 0.9999999}
+    - name: mixamorig:RightHandPinky2
+      parentName: mixamorig:RightHandPinky1
+      position: {x: -0.000000020489097, y: 0.019765344, z: -0.0000001527369}
+      rotation: {x: 0.037077084, y: 0.00037112832, z: 0.012740608, w: 0.9992311}
+      scale: {x: 1, y: 1, z: 1}
+    - name: mixamorig:RightHandPinky3
+      parentName: mixamorig:RightHandPinky2
+      position: {x: -0.000000026077032, y: 0.014555187, z: -0.00000018347055}
+      rotation: {x: -0.0060395375, y: -0.0040639816, z: -0.012644899, w: 0.99989355}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: mixamorig:RightHandRing1
+      parentName: mixamorig:RightHand
+      position: {x: 0.015022088, y: 0.08713921, z: -0.022647783}
+      rotation: {x: -0.013437119, y: 0.4141314, z: -0.10407494, w: 0.90414774}
+      scale: {x: 0.99999994, y: 0.99999994, z: 1.0000001}
+    - name: mixamorig:RightHandRing2
+      parentName: mixamorig:RightHandRing1
+      position: {x: -0.000000022351742, y: 0.027724065, z: 0.000000048719812}
+      rotation: {x: 0.03297397, y: -0.0056369286, z: 0.02206093, w: 0.99919677}
+      scale: {x: 0.99999994, y: 1, z: 0.99999994}
+    - name: mixamorig:RightHandRing3
+      parentName: mixamorig:RightHandRing2
+      position: {x: -0.0000000055879354, y: 0.02298399, z: -0.000000012572855}
+      rotation: {x: 0.06055415, y: 0.001552515, z: -0.025644647, w: 0.9978342}
+      scale: {x: 1, y: 1, z: 1}
+    - name: mixamorig:RightHandThumb1
+      parentName: mixamorig:RightHand
+      position: {x: -0.012890321, y: 0.03641428, z: 0.014103839}
+      rotation: {x: -0.012051171, y: 0.7473404, z: 0.35391498, w: 0.5622112}
+      scale: {x: 1, y: 0.9999998, z: 0.99999994}
+    - name: mixamorig:RightHandThumb2
+      parentName: mixamorig:RightHandThumb1
+      position: {x: 0.000000020954758, y: 0.028697167, z: 0.000000011175871}
+      rotation: {x: 0.013589159, y: -0.0082259765, z: -0.030606102, w: 0.99940526}
+      scale: {x: 0.99999994, y: 1, z: 1}
+    - name: mixamorig:RightHandThumb3
+      parentName: mixamorig:RightHandThumb2
+      position: {x: -0.000000077299774, y: 0.033413477, z: -0.000000014901161}
+      rotation: {x: 0.1445646, y: -0.019811982, z: -0.028555503, w: 0.9888848}
+      scale: {x: 1, y: 0.9999998, z: 1}
+    - name: mixamorig:Neck
+      parentName: mixamorig:Spine2
+      position: {x: -0, y: 0.30944994, z: 0.0029763295}
+      rotation: {x: 0.19486102, y: 0, z: -0, w: 0.98083085}
+      scale: {x: 1, y: 0.99999994, z: 0.99999994}
+    - name: mixamorig:Head
+      parentName: mixamorig:Neck
+      position: {x: -0, y: 0.120887876, z: -0.000000026077032}
+      rotation: {x: -0.19755585, y: 0, z: -0, w: 0.98029166}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: mixamorig:Jaw
+      parentName: mixamorig:Head
+      position: {x: -0, y: 0.0021696647, z: 0.015739616}
+      rotation: {x: 0.9673247, y: 0, z: -0, w: 0.25354078}
+      scale: {x: 1, y: 1, z: 1.0000004}
+    - name: mixamorig:LeftEye
+      parentName: mixamorig:Head
+      position: {x: -0.030650016, y: 0.033130717, z: 0.07594273}
+      rotation: {x: 0.5368885, y: 0.44706294, z: 0.48951545, w: 0.5217855}
+      scale: {x: 1, y: 1, z: 1}
+    - name: mixamorig:RightEye
+      parentName: mixamorig:Head
+      position: {x: 0.030650016, y: 0.033130717, z: 0.07594273}
+      rotation: {x: 0.5368885, y: -0.44706294, z: -0.48951545, w: 0.5217855}
+      scale: {x: 1, y: 1, z: 1}
+    - name: mixamorig:LeftOrbicularisTop
+      parentName: mixamorig:Head
+      position: {x: -0.030650016, y: 0.033130717, z: 0.07594273}
+      rotation: {x: 0.04977648, y: 0.7840995, z: 0.61243135, w: 0.08739654}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.99999994}
+    - name: mixamorig:RightOrbicularisTop
+      parentName: mixamorig:Head
+      position: {x: 0.030650016, y: 0.033130717, z: 0.07594273}
+      rotation: {x: -0.04977648, y: 0.7840995, z: 0.61243135, w: -0.08739654}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.99999994}
+    - name: mixamorig:LeftOrbicularisBottom
+      parentName: mixamorig:Head
+      position: {x: -0.030650016, y: 0.033130717, z: 0.07594273}
+      rotation: {x: -0.028810455, y: 0.5724704, z: 0.81941867, w: -0.00079148373}
+      scale: {x: 1, y: 1.0000002, z: 1}
+    - name: mixamorig:RightOrbicularisBottom
+      parentName: mixamorig:Head
+      position: {x: 0.030650016, y: 0.033130717, z: 0.07594273}
+      rotation: {x: 0.028810455, y: 0.5724704, z: 0.81941867, w: 0.00079148373}
+      scale: {x: 1, y: 1.0000002, z: 1}
+    - name: mixamorig:LeftUpLeg
+      parentName: mixamorig:Hips
+      position: {x: -0.09872867, y: -0.01520382, z: -0.011541301}
+      rotation: {x: 0.92677283, y: -0.069840446, z: 0.21659854, w: -0.29883027}
+      scale: {x: 1, y: 0.99999994, z: 0.9999998}
+    - name: mixamorig:LeftButtock
+      parentName: mixamorig:LeftUpLeg
+      position: {x: 0.000000013038516, y: -0.000000008649216, z: -0.00000004656613}
+      rotation: {x: 0.6881793, y: -0.2558971, z: -0.17060278, w: 0.6571306}
+      scale: {x: 0.99999994, y: 1.0000001, z: 0.9999999}
+    - name: mixamorig:LeftLeg
+      parentName: mixamorig:LeftUpLeg
+      position: {x: -0, y: 0.3880431, z: -0.0000000055879354}
+      rotation: {x: 0.00000001724812, y: -0.22117528, z: -0.00000004255804, w: 0.9752341}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: mixamorig:LeftFoot
+      parentName: mixamorig:LeftLeg
+      position: {x: 0.0000000022446351, y: 0.41016263, z: -7.938402e-10}
+      rotation: {x: -0.5096739, y: -0.038289227, z: 0.04452358, w: 0.85836136}
+      scale: {x: 0.99999994, y: 0.99999994, z: 1}
+    - name: mixamorig:LeftToeBase
+      parentName: mixamorig:LeftFoot
+      position: {x: 0.000000004831236, y: 0.12408498, z: 0.000000004656613}
+      rotation: {x: -0.24290182, y: -0.4546761, z: 0.08869836, w: 0.8522916}
+      scale: {x: 0.99999994, y: 0.99999994, z: 0.99999994}
+    - name: mixamorig:RightUpLeg
+      parentName: mixamorig:Hips
+      position: {x: 0.09872867, y: -0.01520382, z: -0.011541301}
+      rotation: {x: 0.92677283, y: 0.069840446, z: -0.21659854, w: -0.29883027}
+      scale: {x: 1, y: 0.99999994, z: 0.9999998}
+    - name: mixamorig:RightButtock
+      parentName: mixamorig:RightUpLeg
+      position: {x: -0.000000013038516, y: -0.000000008649216, z: -0.00000004656613}
+      rotation: {x: 0.6881793, y: 0.2558971, z: 0.17060278, w: 0.6571306}
+      scale: {x: 0.99999994, y: 1.0000001, z: 0.9999999}
+    - name: mixamorig:RightLeg
+      parentName: mixamorig:RightUpLeg
+      position: {x: -0, y: 0.3880431, z: -0.0000000055879354}
+      rotation: {x: 0.00000001724812, y: 0.22117528, z: 0.00000004255804, w: 0.9752341}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: mixamorig:RightFoot
+      parentName: mixamorig:RightLeg
+      position: {x: -0.0000000022446351, y: 0.41016263, z: -7.938402e-10}
+      rotation: {x: -0.5096739, y: 0.038289227, z: -0.04452358, w: 0.85836136}
+      scale: {x: 0.99999994, y: 0.99999994, z: 1}
+    - name: mixamorig:RightToeBase
+      parentName: mixamorig:RightFoot
+      position: {x: -0.000000004831236, y: 0.12408498, z: 0.000000004656613}
+      rotation: {x: -0.24290182, y: 0.4546761, z: -0.08869836, w: 0.8522916}
+      scale: {x: 0.99999994, y: 0.99999994, z: 0.99999994}
+    - name: Player_Female_Shirt
+      parentName: Player_Female(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Player_Female_Shoes
+      parentName: Player_Female(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 3
+  humanoidOversampling: 1
+  avatarSetup: 1
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
