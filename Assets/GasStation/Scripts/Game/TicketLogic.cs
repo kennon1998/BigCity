@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using UnityEngine;
 
@@ -11,38 +12,87 @@ using UnityEngine;
 public class TicketDef
 {
     public string id, name, price_cents, max_base_payout_cents, mechanic, rule;
-    public int slot;
+    public int slot, unlock_rep;
+    public string[] field_ids;
     public TicketOutcome[] outcomes;
-    public long Price => long.Parse(price_cents);
-    public long MaxPayout => long.Parse(max_base_payout_cents);
+    public long Price => long.Parse(price_cents, CultureInfo.InvariantCulture);
+    public long MaxPayout => long.Parse(max_base_payout_cents, CultureInfo.InvariantCulture);
+}
+
+[Serializable] public class TicketPurchaseRules { public string starter_cash_cents; public int inventory_capacity; }
+[Serializable] public class TicketJobRules { public string payout_cents; public int rep, target_seconds; }
+[Serializable] public class TicketClubRules { public int unlock_rep, regular_rebate_basis_points; public string price_cents; }
+[Serializable] public class TicketCollectionRules { public int settlements_per_family_stamp; }
+[Serializable] public class TicketProgressionRules
+{
+    public int rep_per_settled_ticket, perk_unlock_rep, regular_rebate_basis_points, collector_rep_per_settled_ticket;
+    public TicketJobRules recovery_job;
+    public TicketClubRules counter_club;
+    public TicketCollectionRules collection;
 }
 
 [Serializable]
 public class TicketCatalog
 {
+    public string balance_version;
     public int outcome_weight_total;
+    public TicketPurchaseRules purchase;
+    public TicketProgressionRules progression;
     public TicketDef[] tickets;
     static TicketCatalog loaded;
 
     public static TicketCatalog Load()
     {
-        if (loaded == null) loaded = JsonUtility.FromJson<TicketCatalog>(Resources.Load<TextAsset>("Tickets/ticket-catalog").text);
+        if (loaded == null)
+        {
+            var asset = Resources.Load<TextAsset>("Tickets/ticket-catalog");
+            if (asset == null) throw new InvalidOperationException("The scratch-ticket catalog is missing.");
+            var catalog = JsonUtility.FromJson<TicketCatalog>(asset.text);
+            catalog.Validate();
+            loaded = catalog;
+        }
         return loaded;
     }
 
     public TicketDef Get(string id) => tickets.First(t => t.id == id);
+
+    public void Validate()
+    {
+        if (tickets == null || tickets.Length != 4 || outcome_weight_total <= 0 || purchase == null || progression == null)
+            throw new InvalidOperationException("Incomplete ticket catalog.");
+        if (tickets.Select(t => t.id).Distinct().Count() != tickets.Length || purchase.inventory_capacity != 5)
+            throw new InvalidOperationException("Invalid ticket identities or pocket capacity.");
+        foreach (var def in tickets)
+        {
+            if (def.Price <= 0 || def.outcomes == null || def.outcomes.Any(o => o.weight <= 0 || long.Parse(o.payout_cents, CultureInfo.InvariantCulture) < 0)
+                || def.outcomes.Sum(o => o.weight) != outcome_weight_total)
+                throw new InvalidOperationException("Invalid payout table: " + def.id);
+            foreach (var outcome in def.outcomes)
+            {
+                long payout = long.Parse(outcome.payout_cents, CultureInfo.InvariantCulture);
+                var ticket = TicketGenerator.Build(def, payout, new System.Random(17));
+                if (payout > def.MaxPayout || ticket.fields.Length != def.field_ids.Length || TicketGenerator.Evaluate(ticket) != payout)
+                    throw new InvalidOperationException("Unreachable payout: " + def.id);
+            }
+        }
+    }
 }
 
 /// <summary>One bought ticket. Fields lists what each foil region hides, in region order, plus the committed payout.</summary>
-public class Ticket
+[Serializable] public class Ticket
 {
-    public TicketDef def;
-    public long payout;
+    [NonSerialized] public TicketDef def;
+    public string id, definitionId, purchaseRequestId, rulesVersion, perkSnapshot;
+    public long price, payout, rebate;
+    public int repAward;
+    public bool settled;
     public string[] fields;
     public bool[] highlight;
     public string summary;
     public bool[] revealed;
-    public Texture2D scratchedFoil;     // keeps a half-scratched ticket's foil when it goes back in the pocket
+    [NonSerialized] public byte[] scratchMask; // Fine strokes survive pocketing; durable region flags survive reload.
+    public bool Ready => revealed != null && revealed.Length == fields.Length && Array.TrueForAll(revealed, v => v);
+    public long Total => payout + rebate;
 }
 
 public static class TicketGenerator
@@ -64,7 +114,7 @@ public static class TicketGenerator
         { 100000, new[] { (new[] { 200, 0, 0, 0 }, 5), (new[] { 100, 100, 0, 0 }, 5), (new[] { 250, 250, 0, 0 }, 2) } },
     };
 
-    public static string Money(long cents) => cents % 100 == 0 ? $"${cents / 100:N0}" : $"${cents / 100m:N2}";
+    public static string Money(long cents) => "$" + (cents / 100m).ToString(cents % 100 == 0 ? "N0" : "N2", CultureInfo.InvariantCulture);
 
     public static Ticket Create(TicketDef def, System.Random rng)
     {
@@ -80,13 +130,14 @@ public static class TicketGenerator
 
     public static Ticket Build(TicketDef def, long payout, System.Random rng)
     {
-        var t = new Ticket { def = def, payout = payout };
+        var t = new Ticket { id = Guid.NewGuid().ToString("N"), definitionId = def.id, def = def, price = def.Price, payout = payout };
         switch (def.mechanic)
         {
             case "two_matching_pairs": DoubleOops(t, rng); break;
             case "count_gold_teeth": GoldTeeth(t, rng); break;
             case "match_target_number": BigMaybe(t, rng); break;
-            default: LuckIsh(t, rng); break;
+            case "sum_times_multiplier": LuckIsh(t, rng); break;
+            default: throw new InvalidOperationException("Unknown ticket mechanic: " + def.mechanic);
         }
         t.revealed = new bool[t.fields.Length];
         return t;
@@ -190,7 +241,7 @@ public static class TicketGenerator
     /// <summary>Reads a layout the way a player would. Used by the checks to prove every layout pays what was committed.</summary>
     public static long Evaluate(Ticket t)
     {
-        long Cents(string s) => (long)(decimal.Parse(s.TrimStart('$').Replace(",", "")) * 100);
+        long Cents(string s) => (long)(decimal.Parse(s.TrimStart('$'), NumberStyles.Number, CultureInfo.InvariantCulture) * 100);
         switch (t.def.mechanic)
         {
             case "two_matching_pairs":
@@ -206,8 +257,9 @@ public static class TicketGenerator
                     if (p[0] == t.fields[0]) return Cents(p[1]);
                 }
                 return 0;
-            default:
+            case "sum_times_multiplier":
                 return t.fields.Take(4).Sum(Cents) * int.Parse(t.fields[4].Substring(1));
+            default: throw new InvalidOperationException("Unknown ticket mechanic: " + t.def.mechanic);
         }
     }
 

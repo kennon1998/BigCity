@@ -1,12 +1,14 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 
-/// <summary>Money, the five-slot hotbar, the counter shop and the scratch screen. Built from code at startup.
-/// Keys: E buy at the counter, 1-5 pick a slot, F scratch the held ticket, R reveal all.</summary>
+/// <summary>The station shop, personal wallet, five ticket pockets and scratch view.</summary>
 public class GameHud : MonoBehaviour
 {
     public const int Slots = 5;
@@ -14,195 +16,183 @@ public class GameHud : MonoBehaviour
     public Transform rackPoint;
     public float rackRange = 2.8f;
     public HeldTicket held;
-
-    long money = 500;   // starting cash: $5, held as integer cents
-    readonly Ticket[] pocket = new Ticket[Slots];
+    public static readonly Vector3 BoxPoint = new Vector3(7.6f, .2f, 11.2f), ShelfPoint = new Vector3(4.6f, .2f, 2.4f);
+    public const long JobPay = 200;
+    public TicketWallet Wallet { get; private set; }
+    public long Money => Wallet?.State.money ?? 0;
+    public bool JobActive => Wallet != null && Wallet.State.jobTripsLeft > 0;
+    public Vector3 JobTarget => Wallet != null && Wallet.State.jobCarrying ? ShelfPoint : BoxPoint;
+    public Ticket HeldTicket => Wallet?.Pocket.ElementAtOrDefault(selected);
+    public bool NearCounter => walker != null && rackPoint != null && Vector3.Distance(walker.transform.position, rackPoint.position) < rackRange;
+    public bool ScratchOpen => scratch != null && scratch.IsOpen;
+    bool ShopOpen => shopPanel != null && shopPanel.activeSelf;
+    bool StationOpen => stationPanel != null && stationPanel.activeSelf;
     int selected;
-    readonly System.Random rng = new System.Random();
     TicketCatalog catalog;
-    readonly Dictionary<string, Texture2D> art = new Dictionary<string, Texture2D>();
-
     Canvas canvas;
-    TextMeshProUGUI moneyText, promptText, toastText;
+    GameObject shopPanel, stationPanel;
+    TextMeshProUGUI moneyText, promptText, toastText, shopNote, stationNote;
     float toastUntil;
+    string loadError;
     readonly UnityEngine.UI.Image[] slotFrames = new UnityEngine.UI.Image[Slots];
     readonly UnityEngine.UI.RawImage[] slotArt = new UnityEngine.UI.RawImage[Slots];
-    GameObject shopPanel;
     readonly List<(UnityEngine.UI.Button button, TicketDef def)> buyButtons = new List<(UnityEngine.UI.Button, TicketDef)>();
-    TextMeshProUGUI shopNote;
     ScratchScreen scratch;
-    public const long JobPay = 200;
-    const int JobTrips = 2;
-    int jobTripsLeft;
-    bool jobCarrying;
-    public static readonly Vector3 BoxPoint = new Vector3(7.6f, .2f, 11.2f), ShelfPoint = new Vector3(4.6f, .2f, 2.4f);
-    public bool JobActive => jobTripsLeft > 0;
-    public Vector3 JobTarget => jobCarrying ? ShelfPoint : BoxPoint;
+    UnityEngine.UI.Button regularButton, collectorButton, clubButton, depositButton, withdrawButton;
 
-    public long Money => money;
-    public Ticket HeldTicket => pocket[selected];
-    bool ShopOpen => shopPanel != null && shopPanel.activeSelf;
-
-    public Texture2D Art(string id)
-    {
-        if (!art.TryGetValue(id, out var t)) art[id] = t = Resources.Load<Texture2D>("Tickets/" + id);
-        return t;
-    }
-
+    public Texture2D Art(string id) => TicketArt.Get(id).closed;
     void Start()
     {
         catalog = TicketCatalog.Load();
+        try { Wallet = new TicketWallet(catalog, new TicketFileStore(Path.Combine(Application.persistentDataPath, "scratch-tickets-v1.json"))); }
+        catch (Exception ex) { loadError = "Ticket progress could not be loaded. Your save has been kept. " + ex.Message; }
         BuildCanvas();
+        gameObject.AddComponent<TicketRackArt>().Apply();
         RefreshAll();
+        if (loadError != null) { Toast(loadError); toastUntil = float.PositiveInfinity; }
     }
-
-    // ---------- Actions, also called by the automated checks ----------
-
     public bool Buy(TicketDef def)
     {
-        if (money < def.Price) { Toast($"Not enough cash for {def.name}. Try the free job."); return false; }
-        int free = System.Array.IndexOf(pocket, null);
-        if (free < 0) { Toast("Your pockets are full. Scratch something first."); return false; }
-        money -= def.Price;
-        pocket[free] = TicketGenerator.Create(def, rng);
-        selected = free;
+        if (Wallet == null) { Toast(loadError); return false; }
+        if (!Wallet.Purchase(def.id, Guid.NewGuid().ToString("N"), NearCounter, out var t, out string error)) { Toast(error); RefreshAll(); return false; }
+        selected = Array.IndexOf(Wallet.Pocket, t);
         RefreshAll();
-        Toast($"Bought {def.name} for {TicketGenerator.Money(def.Price)}. Press F to scratch.");
+        Toast($"Bought {def.name}. Press F to scratch, or keep shopping.");
         return true;
     }
-
-    /// <summary>The free recovery job: carry boxes from the stockroom to the shelves. No cost, repeatable, so being broke is never a dead end.</summary>
     public void StartJob()
     {
-        if (JobActive) return;
-        jobTripsLeft = JobTrips;
-        jobCarrying = false;
-        if (ShopOpen) OpenShop(false);
-        Toast($"Shift started. Move {JobTrips} boxes from the stockroom to the shelves.");
+        if (Wallet == null || JobActive) return;
+        if (!Wallet.StartJob(out string error)) { Toast(error); return; }
+        OpenShop(false); OpenStation(false);
+        Toast($"Free shift: carry {TicketWallet.JobTrips} boxes from the stockroom to the shelves.");
+        RefreshAll();
     }
-
     public bool TryJobStep()
     {
-        if (!JobActive || Vector3.Distance(walker.transform.position, JobTarget) > 2.2f) return false;
-        if (!jobCarrying) { jobCarrying = true; Toast("Got a box. Take it to the shelves."); return true; }
-        jobCarrying = false;
-        jobTripsLeft--;
-        if (jobTripsLeft == 0)
-        {
-            money += JobPay;
-            RefreshAll();
-            Toast($"Shift done. You earned {TicketGenerator.Money(JobPay)}.");
-        }
-        else Toast($"Shelf stocked. {jobTripsLeft} more.");
-        return true;
+        if (!JobActive || walker == null) return false;
+        if (!Wallet.WorkStep(Vector3.Distance(walker.transform.position, JobTarget) <= 2.2f, out bool finished, out string error))
+        { if (error != null) Toast(error); return false; }
+        Toast(finished ? $"Shift done. +{TicketGenerator.Money(JobPay)} and +{catalog.progression.recovery_job.rep} reputation."
+            : Wallet.State.jobCarrying ? "Box picked up. Take it to the shelves." : $"Shelf stocked. {Wallet.State.jobTripsLeft} box left.");
+        RefreshAll(); return true;
     }
-
-    public void Select(int slot)
-    {
-        selected = Mathf.Clamp(slot, 0, Slots - 1);
-        RefreshAll();
-    }
-
+    public void Select(int slot) { selected = Mathf.Clamp(slot, 0, Slots - 1); RefreshAll(); }
+    void LockInput(bool locked) { if (walker != null) { walker.inputLocked = locked; walker.SetCursorFree(locked); } }
     public void OpenShop(bool open)
     {
+        if (shopPanel == null) return;
         shopPanel.SetActive(open);
-        walker.inputLocked = open;
-        walker.SetCursorFree(open);
-        RefreshAll();
+        if (open) stationPanel.SetActive(false);
+        LockInput(open || StationOpen || ScratchOpen); RefreshAll();
     }
-
+    void OpenStation(bool open)
+    {
+        stationPanel.SetActive(open);
+        if (open) shopPanel.SetActive(false);
+        LockInput(open || ShopOpen || ScratchOpen); RefreshAll();
+    }
     public void StartScratching()
     {
-        if (HeldTicket == null) { Toast("Hold a ticket first (1-5)."); return; }
-        walker.inputLocked = true;
-        walker.SetCursorFree(true);
+        if (HeldTicket == null) { Toast("Pick a ticket from your pockets (1-5)."); return; }
+        shopPanel.SetActive(false); stationPanel.SetActive(false); LockInput(true);
         scratch.Open(HeldTicket, Art(HeldTicket.def.id));
     }
-
-    public void CloseScratch()
+    public void CloseScratch() { scratch.Close(); LockInput(false); RefreshAll(); }
+    public bool RevealRegion(Ticket t, int index)
     {
-        scratch.Close();
-        walker.inputLocked = false;
-        walker.SetCursorFree(false);
-        RefreshAll();
+        if (Wallet.Reveal(t.id, index, out string error)) return true;
+        Toast(error); return false;
     }
-
-    /// <summary>Pays the ticket's committed prize once and removes it from the hotbar.</summary>
+    public bool RevealAll(Ticket t)
+    {
+        if (Wallet.RevealAll(t.id, out string error)) return true;
+        Toast(error); return false;
+    }
     public void Collect(Ticket t)
     {
-        int i = System.Array.IndexOf(pocket, t);
-        if (i < 0) return;
-        pocket[i] = null;
-        money += t.payout;
-        long net = t.payout - t.def.Price;
-        Toast(t.payout > 0
-            ? $"{t.def.name} paid {TicketGenerator.Money(t.payout)}. Net {(net >= 0 ? "+" : "-")}{TicketGenerator.Money(System.Math.Abs(net))}."
-            : $"{t.def.name} paid nothing.");
+        if (t == null || Wallet == null || Wallet.Find(t.id)?.settled == true) return;
+        if (!Wallet.Collect(t.id, out var receipt, out string error)) { Toast(error); RefreshAll(); return; }
+        long net = receipt.Total - receipt.price;
+        selected = Mathf.Clamp(selected, 0, Mathf.Max(0, Wallet.Pocket.Length - 1));
         CloseScratch();
-        if (money < 100 && System.Array.TrueForAll(pocket, p => p == null))
-            Toast("You're broke. The counter has a free job that pays $2.");
+        Toast($"{receipt.def.name}: {TicketGenerator.Money(receipt.payout)} prize + {TicketGenerator.Money(receipt.rebate)} rebate. Net {(net < 0 ? "-" : "+")}{TicketGenerator.Money(Math.Abs(net))}. +{receipt.repAward} rep.");
     }
-
     void Update()
     {
+        if (canvas == null) return;
+        if (toastText.gameObject.activeSelf && Time.unscaledTime > toastUntil) toastText.gameObject.SetActive(false);
         var kb = Keyboard.current;
-        if (kb == null || canvas == null) return;
-        if (toastText.gameObject.activeSelf && Time.time > toastUntil) toastText.gameObject.SetActive(false);
-
-        if (scratch.IsOpen)
-        {
-            if (kb.escapeKey.wasPressedThisFrame) CloseScratch();
-            return;
-        }
-        bool near = rackPoint != null && Vector3.Distance(walker.transform.position, rackPoint.position) < rackRange;
+        if (kb == null || ScratchOpen) return;
+        if (StationOpen) { if (kb.escapeKey.wasPressedThisFrame) { OpenStation(false); OpenShop(true); } return; }
         if (ShopOpen)
         {
-            if (kb.escapeKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame || !near) OpenShop(false);
-            else for (int i = 0; i < catalog.tickets.Length; i++)
-                if (kb[Key.Digit1 + i].wasPressedThisFrame) Buy(catalog.tickets[i]);
-            if (ShopOpen && kb[Key.Digit5].wasPressedThisFrame) StartJob();
+            if (kb.escapeKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame || !NearCounter) OpenShop(false);
+            else if (kb.fKey.wasPressedThisFrame) StartScratching();
+            else
+            {
+                for (int i = 0; i < catalog.tickets.Length; i++) if (kb[Key.Digit1 + i].wasPressedThisFrame) Buy(catalog.tickets[i]);
+                if (kb.digit5Key.wasPressedThisFrame) StartJob();
+            }
             return;
         }
-        for (int i = 0; i < Slots; i++)
-            if (kb[Key.Digit1 + i].wasPressedThisFrame) Select(i);
-        if (Mouse.current != null)
-        {
-            float wheel = Mouse.current.scroll.ReadValue().y;
-            if (wheel != 0f) Select((selected + (wheel < 0f ? 1 : Slots - 1)) % Slots);
-        }
+        for (int i = 0; i < Slots; i++) if (kb[Key.Digit1 + i].wasPressedThisFrame) Select(i);
+        float wheel = Mouse.current?.scroll.ReadValue().y ?? 0;
+        if (wheel != 0) Select((selected + (wheel < 0 ? 1 : Slots - 1)) % Slots);
         if (kb.fKey.wasPressedThisFrame) StartScratching();
-        if (kb.eKey.wasPressedThisFrame && !TryJobStep() && near) OpenShop(true);
+        if (kb.eKey.wasPressedThisFrame && !TryJobStep() && NearCounter) OpenShop(true);
         if (JobActive)
             promptText.text = Vector3.Distance(walker.transform.position, JobTarget) <= 2.2f
-                ? (jobCarrying ? "<b>E</b>  Stock the shelf" : "<b>E</b>  Pick up a box")
-                : (jobCarrying ? "Job: take the box to the shelves" : "Job: get a box from the stockroom");
-        else promptText.text = near ? "<b>E</b>  Buy scratch tickets" : HeldTicket != null ? "<b>F</b>  Scratch ticket" : "";
+                ? (Wallet.State.jobCarrying ? "<b>E</b>  Stock the shelf" : "<b>E</b>  Pick up a box")
+                : (Wallet.State.jobCarrying ? "Shift: take the box to the shelves" : "Shift: get a box from the stockroom");
+        else promptText.text = NearCounter ? "<b>E</b>  Scratch tickets / free stocking shift" : HeldTicket != null ? "<b>F</b>  Scratch ticket" : "";
     }
-
-    void Toast(string s)
+    public void Toast(string text)
     {
-        toastText.text = s;
-        toastText.gameObject.SetActive(true);
-        toastUntil = Time.time + 3.5f;
+        if (toastText == null || string.IsNullOrEmpty(text)) return;
+        toastText.text = text; toastText.gameObject.SetActive(true); toastUntil = Time.unscaledTime + 5f;
     }
-
     void RefreshAll()
     {
         if (canvas == null) return;
-        moneyText.text = TicketGenerator.Money(money);
+        var state = Wallet?.State;
+        var pocket = Wallet?.Pocket ?? Array.Empty<Ticket>();
+        moneyText.text = TicketGenerator.Money(Money);
         for (int i = 0; i < Slots; i++)
         {
-            bool has = pocket[i] != null;
-            slotArt[i].gameObject.SetActive(has);
-            if (has) slotArt[i].texture = Art(pocket[i].def.id);
-            slotFrames[i].color = i == selected ? new Color(.96f, .75f, .2f, 1f) : new Color(.05f, .05f, .06f, .72f);
+            bool has = i < pocket.Length; slotArt[i].gameObject.SetActive(has);
+            if (has) slotArt[i].texture = Art(pocket[i].definitionId);
+            slotFrames[i].color = i == selected ? new Color(.96f, .75f, .2f) : new Color(.05f, .05f, .06f, .72f);
         }
-        foreach (var (button, def) in buyButtons) button.interactable = money >= def.Price;
-        if (shopNote != null) shopNote.text = $"Cash {TicketGenerator.Money(money)}   |   Pockets {System.Array.FindAll(pocket, p => p != null).Length}/{Slots}   |   <b>1-4</b> buy   <b>5</b> job   <b>E</b> close";
-        if (held != null) held.Show(HeldTicket, HeldTicket != null ? Art(HeldTicket.def.id) : null);
+        foreach (var (button, def) in buyButtons)
+        {
+            bool unlocked = state != null && state.reputation >= def.unlock_rep;
+            button.interactable = unlocked && Money >= def.Price && pocket.Length < Slots;
+            button.GetComponentInChildren<TextMeshProUGUI>().text = !unlocked ? $"UNLOCK AT {def.unlock_rep} REP" : pocket.Length == Slots ? "POCKETS FULL" : $"{def.slot}. BUY {TicketGenerator.Money(def.Price)}";
+        }
+        shopNote.text = $"Cash {TicketGenerator.Money(Money)}  |  Rep {state?.reputation ?? 0}  |  Saved {TicketGenerator.Money(state?.savings ?? 0)}  |  Pockets {pocket.Length}/{Slots}  |  <b>E / Esc</b> leave";
+        if (state != null)
+        {
+            var p = catalog.progression;
+            regularButton.interactable = collectorButton.interactable = state.reputation >= p.perk_unlock_rep;
+            regularButton.GetComponentInChildren<TextMeshProUGUI>().text = state.perk == StationPerk.Regular ? "REGULAR SELECTED" : "REGULAR / CASH REBATE";
+            collectorButton.GetComponentInChildren<TextMeshProUGUI>().text = state.perk == StationPerk.Collector ? "COLLECTOR SELECTED" : "COLLECTOR / DOUBLE REP";
+            clubButton.interactable = !state.counterClub && state.reputation >= p.counter_club.unlock_rep && state.money >= long.Parse(p.counter_club.price_cents);
+            clubButton.GetComponentInChildren<TextMeshProUGUI>().text = state.counterClub ? "COUNTER CLUB OWNED" : "COUNTER CLUB / $25";
+            depositButton.interactable = state.money >= 500;
+            withdrawButton.interactable = state.savings >= 500;
+            string stamps = string.Join("\n", catalog.tickets.Select(d => $"{d.name}    {Mathf.Min(Wallet.Settlements(d.id), p.collection.settlements_per_family_stamp)}/{p.collection.settlements_per_family_stamp}"));
+            stationNote.text = $"<b>{state.reputation} STATION REPUTATION</b>\nEvery settled ticket earns rep, including losses. Free shifts earn +{p.recovery_job.rep}.\n\n"
+                + $"<b>PERK: {state.perk.ToString().ToUpperInvariant()}</b>\nChoose at {p.perk_unlock_rep} rep. Regular: {(state.counterClub ? 15 : 10)}% of the ticket price back. Collector: 2 rep per ticket. Changes affect future purchases.\n\n"
+                + $"<b>COUNTER CLUB {(state.counterClub ? "OWNED" : "$25 / 24 REP")}</b>\nRaises Regular to 15%. Collector still earns rep only.\n\n"
+                + $"<b>PROTECTED SAVINGS: {TicketGenerator.Money(state.savings)}</b>\nTickets only spend wallet cash. {(state.savings >= 5000 ? "First $50 saved! Ready for your next city venture." : "First milestone: $50 set aside.")}\n\n"
+                + $"<b>TICKET ALBUM</b>\n{stamps}\n{(Wallet.HasPlaque ? "ALL FOUR STAMPS — COUNTER COLLECTOR PLAQUE EARNED" : "Settle 5 of each family to earn the cosmetic counter plaque.")}";
+        }
+        if (held != null) held.Show(HeldTicket, HeldTicket != null ? Art(HeldTicket.definitionId) : null);
     }
-
-    // ---------- UI construction ----------
+    void Choose(StationPerk p) { if (Wallet == null) return; if (!Wallet.ChoosePerk(p, out var error)) Toast(error); else Toast(p + " selected for your next purchases."); RefreshAll(); }
+    void Club() { if (Wallet == null) return; if (!Wallet.BuyClub(out var error)) Toast(error); else Toast("Counter Club membership is active."); RefreshAll(); }
+    void Savings(bool deposit) { if (Wallet == null) return; if (!Wallet.MoveSavings(500, deposit, out var error)) Toast(error); RefreshAll(); }
 
     public static RectTransform Rect(string name, Transform parent, Vector2 aMin, Vector2 aMax, Vector2 pivot, Vector2 pos, Vector2 size)
     {
@@ -257,7 +247,7 @@ public class GameHud : MonoBehaviour
         var scaler = go.GetComponent<UnityEngine.UI.CanvasScaler>();
         scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = .5f;
+        scaler.screenMatchMode = UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand;
 
         // Money, top right
         var m = Panel("Money", go.transform, Vector2.one, Vector2.one, Vector2.one, new Vector2(-28, -24), new Vector2(240, 76), new Color(.05f, .05f, .06f, .72f));
@@ -281,38 +271,69 @@ public class GameHud : MonoBehaviour
         }
 
         promptText = Label("Prompt", go.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 190), new Vector2(900, 50), "", 30f, Color.white);
-        toastText = Label("Toast", go.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -40), new Vector2(1200, 60), "", 32f, new Color(1f, .93f, .7f));
+        toastText = Label("Toast", go.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -5), new Vector2(1400, 60), "", 32f, new Color(1f, .93f, .7f));
         toastText.gameObject.SetActive(false);
 
         BuildShop(go.transform);
+        BuildStation(go.transform);
         scratch = go.AddComponent<ScratchScreen>();
         scratch.Build(this, go.transform);
+        toastText.transform.SetAsLastSibling();
     }
 
-    void BuildShop(Transform root)
+    void BuildShop(Transform parent)
     {
-        shopPanel = Panel("Shop", root, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, new Color(0, 0, 0, .78f)).gameObject;
+        shopPanel = Panel("Shop", parent, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, new Color(.025f, .035f, .045f, .98f)).gameObject;
         shopPanel.GetComponent<UnityEngine.UI.Image>().raycastTarget = true;
-        Label("Title", shopPanel.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -24), new Vector2(1200, 70), "SCRATCH TICKETS", 54f, Color.white).fontStyle = FontStyles.Bold;
-        var cat = TicketCatalog.Load();
-        for (int i = 0; i < cat.tickets.Length; i++)
+        Label("Title", shopPanel.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -65), new Vector2(900, 70), "THE SCRATCH COUNTER", 48, Color.white).fontStyle = FontStyles.Bold;
+        Button("Job", shopPanel.transform, new Vector2(-690, -100), new Vector2(400, 64), "5. FREE SHIFT / +$2 +2 REP", new Color(.16f, .3f, .45f), StartJob, new Vector2(.5f, 1));
+        Button("Station", shopPanel.transform, new Vector2(690, -100), new Vector2(400, 64), "PERKS / SAVINGS / ALBUM", new Color(.3f, .23f, .14f), () => OpenStation(true), new Vector2(.5f, 1));
+        for (int i = 0; i < catalog.tickets.Length; i++)
         {
-            var def = cat.tickets[i];
-            float x = (i - 1.5f) * 450f;
-            var col = Panel(def.id, shopPanel.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(x, -30), new Vector2(430, 830), new Color(.09f, .09f, .1f, 1f));
-            var ra = Rect("Card", col.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -12), new Vector2(214, 321)).gameObject.AddComponent<UnityEngine.UI.RawImage>();
+            var def = catalog.tickets[i];
+            var col = Panel(def.id, shopPanel.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2((i - 1.5f) * 444, -24), new Vector2(424, 780), new Color(.075f, .09f, .105f));
+            var ra = Rect("Card", col.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -14), new Vector2(198, 297)).gameObject.AddComponent<UnityEngine.UI.RawImage>();
             ra.texture = Art(def.id); ra.raycastTarget = false;
-            var odds = new System.Text.StringBuilder();
-            foreach (var o in def.outcomes)
-                odds.AppendLine($"{TicketGenerator.Money(long.Parse(o.payout_cents))}:  {o.weight / 100f:0.##}%");
-            Label("Rule", col.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -338), new Vector2(400, 130), def.rule, 19f, new Color(.9f, .9f, .85f));
-            Label("Odds", col.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -470), new Vector2(400, 240), "<b>Chance of each prize</b>\n" + odds, 21f, new Color(1f, .9f, .6f));
-            var d = def;
-            var b = Button("Buy", col.transform, new Vector2(0, 54), new Vector2(370, 72), $"{i + 1}.  BUY  {TicketGenerator.Money(def.Price)}", new Color(.16f, .55f, .25f), () => Buy(d), new Vector2(.5f, 0f));
+            Label("Rule", col.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -325), new Vector2(390, 110), ShortRule(def.id), 23, new Color(.9f, .9f, .85f));
+            string odds = string.Join("\n", def.outcomes.Select(o => $"{TicketGenerator.Money(long.Parse(o.payout_cents))} — {(100m * o.weight / catalog.outcome_weight_total).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%"));
+            Label("Odds", col.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -438), new Vector2(390, 245), "<b>BASE PRIZE / CHANCE</b>\n" + odds, 22, new Color(1, .87f, .55f));
+            var b = Button("Buy", col.transform, new Vector2(0, 48), new Vector2(380, 66), "BUY", new Color(.13f, .46f, .29f), () => Buy(def), new Vector2(.5f, 0));
             buyButtons.Add((b, def));
         }
-        Button("Job", shopPanel.transform, new Vector2(-720, -56), new Vector2(380, 64), "5.  FREE JOB: earn $2", new Color(.2f, .36f, .6f), StartJob, new Vector2(.5f, 1f));
-        shopNote = Label("Note", shopPanel.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 8), new Vector2(1400, 44), "", 26f, Color.white);
+        Button("ScratchHeld", shopPanel.transform, new Vector2(0, 76), new Vector2(420, 58), "F. SCRATCH HELD TICKET", new Color(.2f, .34f, .45f), StartScratching, new Vector2(.5f, 0));
+        shopNote = Label("Note", shopPanel.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 10), new Vector2(1800, 42), "", 24, Color.white);
         shopPanel.SetActive(false);
     }
+    public static string ShortRule(string id)
+    {
+        switch (id)
+        {
+            case "double_oops": return "Match the two symbols in a row. Add both winning row prizes.";
+            case "gold_teeth": return "Count filled gold teeth. Empty sockets don't count. Win one tier.";
+            case "big_maybe": return "Match the big number. Win only the prize below that match.";
+            default: return "Add the four cash leaves. Multiply that sum once by the center.";
+        }
+    }
+    void BuildStation(Transform parent)
+    {
+        stationPanel = Panel("Station", parent, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, new Color(.025f, .035f, .045f, .99f)).gameObject;
+        stationPanel.GetComponent<UnityEngine.UI.Image>().raycastTarget = true;
+        Label("Title", stationPanel.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -65), new Vector2(1000, 70), "STATION REGULARS", 48, Color.white);
+        stationNote = Label("Details", stationPanel.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-260, -10), new Vector2(900, 820), "", 27, new Color(.95f, .91f, .8f), TextAlignmentOptions.TopLeft);
+        var c = new Color(.16f, .37f, .35f);
+        regularButton = Button("Regular", stationPanel.transform, new Vector2(530, 285), new Vector2(430, 74), "REGULAR / CASH REBATE", c, () => Choose(StationPerk.Regular));
+        collectorButton = Button("Collector", stationPanel.transform, new Vector2(530, 185), new Vector2(430, 74), "COLLECTOR / DOUBLE REP", c, () => Choose(StationPerk.Collector));
+        clubButton = Button("Club", stationPanel.transform, new Vector2(530, 50), new Vector2(430, 74), "COUNTER CLUB / $25", new Color(.38f, .28f, .13f), Club);
+        depositButton = Button("Deposit", stationPanel.transform, new Vector2(530, -100), new Vector2(430, 74), "SET ASIDE $5", c, () => Savings(true));
+        withdrawButton = Button("Withdraw", stationPanel.transform, new Vector2(530, -200), new Vector2(430, 74), "WITHDRAW $5", c, () => Savings(false));
+        Button("Back", stationPanel.transform, new Vector2(530, -370), new Vector2(430, 74), "BACK TO TICKETS", new Color(.23f, .27f, .32f), () => { OpenStation(false); OpenShop(true); });
+        stationPanel.SetActive(false);
+    }
+#if UNITY_EDITOR
+    public TicketWallet UseWalletForChecks(TicketWallet replacement)
+    {
+        if (ScratchOpen) CloseScratch();
+        var previous = Wallet; Wallet = replacement; selected = 0; RefreshAll(); return previous;
+    }
+#endif
 }

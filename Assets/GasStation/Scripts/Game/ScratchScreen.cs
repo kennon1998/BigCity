@@ -1,212 +1,183 @@
+using System;
+using System.Globalization;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>The close-up scratch view. Three layers: printed ticket with paper under the foil, the hidden values as text, and a foil
-/// layer the mouse wears away. A region uncovers itself once about 65% of it is gone. Scratching never affects the prize.</summary>
+/// <summary>Static print, variable symbols, and independently scratchable foil. Only completed regions
+/// become durable; partial strokes also survive putting a ticket back in the pocket.</summary>
 public class ScratchScreen : MonoBehaviour
 {
-    const int W = 512, H = 768;
+    const int W = TicketArt.Width, H = TicketArt.Height;
     const float ClearAt = .65f;
-    const int Brush = 19;
-
     GameHud hud;
     GameObject root;
-    RectTransform cardRect;
+    RectTransform cardRect, coin;
     UnityEngine.UI.RawImage printLayer, foilLayer;
-    TextMeshProUGUI title, result;
-    UnityEngine.UI.Button collect;
-    TextMeshProUGUI[] labels = new TextMeshProUGUI[0];
+    TextMeshProUGUI title, result, help;
+    UnityEngine.UI.Button collect, helpButton, effectsButton, brushButton;
     Transform labelParent;
-    RectTransform coin;
+    RectTransform[] fieldViews;
+    float[] pulses;
     AudioSource scrape, ding;
-    bool announced;
-    float scrapeLevel;
-
+    AudioClip winSound, neutralSound;
     Ticket ticket;
-    Texture2D print, foil;
-    Color32[] foilPixels, artPixels;
-    byte[] regionOf;
-    int[] regionTotal, regionCleared;
-    Vector2 lastPaint;
-    bool painting, dirty;
-
+    TicketArt.Face face;
+    Texture2D foil;
+    Color32[] foilPixels;
+    int[] regionCleared;
+    Vector2 lastPaint, padCursor;
+    bool painting, dirty, announced, padActive, textHelp, reducedEffects;
+    int brushIndex = 1;
+    static readonly int[] Brushes = { 12, 20, 30 };
+    int Brush => Brushes[brushIndex];
     public bool IsOpen => root != null && root.activeSelf;
 
     public void Build(GameHud owner, Transform parent)
     {
         hud = owner;
-        root = GameHud.Panel("Scratch", parent, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, new Color(.04f, .05f, .06f, .93f)).gameObject;
+        textHelp = PlayerPrefs.GetInt("Scratch.TextHelp", 0) != 0;
+        reducedEffects = PlayerPrefs.GetInt("Scratch.ReducedEffects", 0) != 0;
+        brushIndex = Mathf.Clamp(PlayerPrefs.GetInt("Scratch.Brush", 1), 0, 2);
+        root = GameHud.Panel("Scratch", parent, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, new Color(.025f, .035f, .045f, .99f)).gameObject;
         root.GetComponent<UnityEngine.UI.Image>().raycastTarget = true;
-        // A 2:3 card, as tall as the screen allows
-        cardRect = GameHud.Rect("Card", root.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-250, 0), new Vector2(680, 1020));
-        printLayer = cardRect.gameObject.AddComponent<UnityEngine.UI.RawImage>();
-        printLayer.raycastTarget = false;
+        cardRect = GameHud.Rect("Card", root.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-390, 0), new Vector2(640, 960));
+        printLayer = cardRect.gameObject.AddComponent<UnityEngine.UI.RawImage>(); printLayer.raycastTarget = false;
         labelParent = GameHud.Rect("Values", cardRect, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero);
         foilLayer = GameHud.Rect("Foil", cardRect, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero).gameObject.AddComponent<UnityEngine.UI.RawImage>();
         foilLayer.raycastTarget = false;
-
-        var side = GameHud.Rect("Side", root.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(0, .5f), new Vector2(130, 0), new Vector2(600, 900));
-        title = GameHud.Label("Title", side, new Vector2(0, 1), new Vector2(1, 1), new Vector2(.5f, 1), Vector2.zero, new Vector2(0, 300), "", 30f, Color.white, TextAlignmentOptions.TopLeft);
-        result = GameHud.Label("Result", side, new Vector2(0, .5f), new Vector2(1, .5f), new Vector2(.5f, .5f), new Vector2(0, -20), new Vector2(0, 240), "", 46f, new Color(1f, .9f, .55f), TextAlignmentOptions.Left);
-        GameHud.Label("Keys", side, new Vector2(0, 0), new Vector2(1, 0), new Vector2(.5f, 0), new Vector2(0, 110), new Vector2(0, 110), "<b>Hold left mouse</b> and scrub the foil\n<b>R</b> reveal all    <b>E</b> collect    <b>Esc</b> put it back", 26f, new Color(.8f, .8f, .8f), TextAlignmentOptions.BottomLeft);
-        collect = GameHud.Button("Collect", side, new Vector2(0, 40), new Vector2(600, 84), "COLLECT", new Color(.16f, .55f, .25f), () => { if (ticket != null) hud.Collect(ticket); }, new Vector2(.5f, 0f));
-        collect.GetComponentInChildren<TextMeshProUGUI>().fontSize = 34f;
-
+        var side = GameHud.Rect("Side", root.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(0, .5f), new Vector2(20, 0), new Vector2(720, 960));
+        title = GameHud.Label("Title", side, new Vector2(0, 1), Vector2.one, new Vector2(.5f, 1), Vector2.zero, new Vector2(0, 145), "", 30, Color.white, TextAlignmentOptions.TopLeft);
+        result = GameHud.Label("Result", side, new Vector2(0, 1), Vector2.one, new Vector2(.5f, 1), new Vector2(0, -170), new Vector2(0, 215), "", 35, new Color(1, .9f, .6f), TextAlignmentOptions.TopLeft);
+        help = GameHud.Label("Help", side, new Vector2(0, 1), Vector2.one, new Vector2(.5f, 1), new Vector2(0, -405), new Vector2(0, 145), "", 25, new Color(.85f, .87f, .9f), TextAlignmentOptions.TopLeft);
+        GameHud.Label("Keys", side, Vector2.zero, Vector2.right, new Vector2(.5f, 0), new Vector2(0, 275), new Vector2(0, 100),
+            "Hold and drag to scratch. Areas finish at 65%.\nMouse / touch · Stick + A\nR / X reveal all · E / Y collect · Esc / B put back", 24, new Color(.75f, .78f, .82f), TextAlignmentOptions.BottomLeft);
+        var blue = new Color(.18f, .3f, .4f);
+        GameHud.Button("RevealAll", side, new Vector2(-185, 220), new Vector2(350, 64), "REVEAL ALL", blue, RevealAll, new Vector2(.5f, 0));
+        GameHud.Button("PutBack", side, new Vector2(185, 220), new Vector2(350, 64), "PUT BACK IN POCKET", blue, hud.CloseScratch, new Vector2(.5f, 0));
+        helpButton = GameHud.Button("TextHelp", side, new Vector2(-245, 140), new Vector2(230, 54), "", blue, () => { textHelp = !textHelp; PlayerPrefs.SetInt("Scratch.TextHelp", textHelp ? 1 : 0); UpdateResult(); }, new Vector2(.5f, 0));
+        effectsButton = GameHud.Button("Effects", side, new Vector2(0, 140), new Vector2(230, 54), "", blue, () => { reducedEffects = !reducedEffects; PlayerPrefs.SetInt("Scratch.ReducedEffects", reducedEffects ? 1 : 0); UpdateResult(); }, new Vector2(.5f, 0));
+        brushButton = GameHud.Button("Brush", side, new Vector2(245, 140), new Vector2(230, 54), "", blue, () => { brushIndex = (brushIndex + 1) % 3; PlayerPrefs.SetInt("Scratch.Brush", brushIndex); UpdateResult(); }, new Vector2(.5f, 0));
+        collect = GameHud.Button("Collect", side, new Vector2(0, 48), new Vector2(720, 80), "COLLECT", new Color(.13f, .45f, .28f), () => hud.Collect(ticket), new Vector2(.5f, 0));
         var c = GameHud.Panel("Coin", root.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(46, 46), new Color(.85f, .68f, .3f, .95f));
-        coin = (RectTransform)c.transform;
-        c.sprite = CircleSprite();
-        scrape = gameObject.AddComponent<AudioSource>();
-        scrape.clip = NoiseClip();
-        scrape.loop = true;
-        scrape.volume = 0f;
-        scrape.spatialBlend = 0f;
-        scrape.playOnAwake = false;
-        ding = gameObject.AddComponent<AudioSource>();
-        ding.playOnAwake = false;
-        ding.spatialBlend = 0f;
+        coin = (RectTransform)c.transform; c.sprite = CircleSprite();
+        scrape = gameObject.AddComponent<AudioSource>(); scrape.clip = NoiseClip(); scrape.loop = true; scrape.volume = 0; scrape.spatialBlend = 0; scrape.playOnAwake = false;
+        ding = gameObject.AddComponent<AudioSource>(); ding.playOnAwake = false; ding.spatialBlend = 0;
+        winSound = ResultClip(true); neutralSound = ResultClip(false);
         root.SetActive(false);
     }
 
     public void Open(Ticket t, Texture2D art)
     {
+        if (IsOpen) Close();
         ticket = t;
-        announced = System.Array.TrueForAll(t.revealed, v => v);
+        face = TicketArt.Get(t.definitionId);
+        if (face.totals.Length != t.fields.Length) throw new InvalidOperationException("Ticket art and rules disagree.");
+        announced = t.Ready;
         root.SetActive(true);
-        scrape.Play();
-        LoadLayers(t, art);
-        BuildLabels(t);
-        title.text = $"<size=48><b>{t.def.name}</b></size>\n{t.def.rule}";
-        UpdateResult();
-    }
-
-    public void Close()
-    {
-        if (ticket != null && foil != null && Application.isPlaying) ticket.scratchedFoil = foil;   // keep progress on the ticket
-        ticket = null;
-        painting = false;
-        scrape.Stop();
-        root.SetActive(false);
-    }
-
-    void LoadLayers(Ticket t, Texture2D art)
-    {
-        // Downsample the printed art to the paint size, then paper over the foil areas for the bottom layer
-        var src = art.GetPixels32();
-        artPixels = new Color32[W * H];
-        for (int y = 0; y < H; y++)
-            for (int x = 0; x < W; x++)
-                artPixels[y * W + x] = src[(y * art.height / H) * art.width + x * art.width / W];
-        var mask = Resources.Load<Texture2D>($"Tickets/{t.def.id}_regions").GetPixels32();
-        regionOf = new byte[W * H];
-        var printPixels = (Color32[])artPixels.Clone();
-        var paper = new Color32(238, 228, 200, 255);
-        int regionCount = 0;
-        for (int i = 0; i < mask.Length; i++)
-        {
-            regionOf[i] = mask[i].r;
-            if (mask[i].r > 0) { printPixels[i] = paper; regionCount = Mathf.Max(regionCount, mask[i].r); }
-        }
-        regionTotal = new int[regionCount + 1];
-        regionCleared = new int[regionCount + 1];
-        for (int i = 0; i < regionOf.Length; i++) regionTotal[regionOf[i]]++;
-
-        print = new Texture2D(W, H, TextureFormat.RGBA32, false);
-        print.SetPixels32(printPixels);
-        print.Apply();
-        printLayer.texture = print;
-
+        printLayer.texture = face.paper;
+        regionCleared = new int[t.fields.Length];
         foilPixels = new Color32[W * H];
-        var keep = t.scratchedFoil != null ? t.scratchedFoil.GetPixels32() : null;
         for (int i = 0; i < foilPixels.Length; i++)
         {
-            bool present = regionOf[i] > 0 && (keep == null || keep[i].a > 0);
-            foilPixels[i] = new Color32(artPixels[i].r, artPixels[i].g, artPixels[i].b, present ? (byte)255 : (byte)0);
-            if (regionOf[i] > 0 && !present) regionCleared[regionOf[i]]++;
+            int r = face.regions[i] - 1;
+            bool covered = r >= 0 && !t.revealed[r] && (t.scratchMask == null || t.scratchMask[i] != 0);
+            foilPixels[i] = TicketArt.Foil(i % W, i / W);
+            if (!covered) { foilPixels[i].a = 0; if (r >= 0) regionCleared[r]++; }
         }
-        foil = new Texture2D(W, H, TextureFormat.RGBA32, false);
-        foil.SetPixels32(foilPixels);
-        foil.Apply();
-        foilLayer.texture = foil;
+        foil = TicketArt.Texture("Scratch foil", foilPixels, W, H); foilLayer.texture = foil;
+        BuildLabels();
+        title.text = $"<size=50><b>{t.def.name.ToUpperInvariant()}</b></size>\n{GameHud.ShortRule(t.definitionId)}";
+        padCursor = RectTransformUtility.WorldToScreenPoint(null, cardRect.position);
+        painting = dirty = padActive = false;
+        scrape.volume = 0; scrape.Play();
+        UpdateResult();
+    }
+    public void Close()
+    {
+        if (ticket != null && !ticket.settled && foilPixels != null)
+        {
+            ticket.scratchMask = new byte[foilPixels.Length];
+            for (int i = 0; i < foilPixels.Length; i++) ticket.scratchMask[i] = foilPixels[i].a;
+        }
+        ticket = null; painting = false;
+        scrape.Stop(); root.SetActive(false);
+        foilLayer.texture = null;
+        if (foil != null) Destroy(foil);
+        foil = null;
     }
 
-    void BuildLabels(Ticket t)
+    void BuildLabels()
     {
-        foreach (Transform old in labelParent) Destroy(old.gameObject);
-        labels = new TextMeshProUGUI[t.fields.Length];
-        var sumX = new float[regionTotal.Length];
-        var sumY = new float[regionTotal.Length];
-        for (int y = 0; y < H; y++)
-            for (int x = 0; x < W; x++)
-            {
-                int r = regionOf[y * W + x];
-                if (r > 0) { sumX[r] += x; sumY[r] += y; }
-            }
-        for (int i = 0; i < t.fields.Length && i + 1 < regionTotal.Length; i++)
+        foreach (Transform old in labelParent) { old.gameObject.SetActive(false); Destroy(old.gameObject); }
+        fieldViews = new RectTransform[ticket.fields.Length]; pulses = new float[ticket.fields.Length];
+        for (int i = 0; i < ticket.fields.Length; i++)
         {
-            int r = i + 1;
-            var pos = new Vector2(sumX[r] / regionTotal[r] / W, sumY[r] / regionTotal[r] / H);
-            float size = t.def.mechanic == "match_target_number" ? (i == 0 ? 92f : 40f) : t.def.mechanic == "count_gold_teeth" ? 36f : t.def.mechanic == "sum_times_multiplier" ? 60f : 38f;
-            var col = t.highlight[i] ? new Color(.72f, .1f, .08f) : new Color(.13f, .13f, .16f);
-            var icon = TicketIcons.For(t.fields[i]);
-            bool tooth = t.def.mechanic == "count_gold_teeth";
-            var textPos = icon == null ? Vector2.zero : tooth ? new Vector2(0, -32) : new Vector2(26, 0);
+            Vector2 size = Vector2.Scale(face.sizes[i], cardRect.sizeDelta);
+            var field = GameHud.Rect("Field" + i, labelParent, face.centers[i], face.centers[i], new Vector2(.5f, .5f), Vector2.zero, size);
+            fieldViews[i] = field;
+            string value = ticket.fields[i];
+            bool leaf = ticket.definitionId == "luck_ish" && i < 4;
+            var icon = TicketIcons.For(leaf ? (value == "$0" ? "EMPTY" : "STACK") : value);
             if (icon != null)
             {
-                var ra = GameHud.Rect("Icon" + r, labelParent, pos, pos, new Vector2(.5f, .5f), tooth ? new Vector2(0, 16) : new Vector2(-54, 0), tooth ? new Vector2(70, 70) : new Vector2(66, 66)).gameObject.AddComponent<UnityEngine.UI.RawImage>();
-                ra.texture = icon;
-                ra.raycastTarget = false;
-                size = tooth ? 25f : 30f;
+                float s = Mathf.Min(size.x, size.y) * (leaf ? .52f : .82f);
+                var ra = GameHud.Rect("Symbol", field, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(0, leaf ? size.y * .22f : 0), new Vector2(s, s)).gameObject.AddComponent<UnityEngine.UI.RawImage>();
+                ra.texture = icon; ra.raycastTarget = false;
+                if (!leaf) continue; // Pictograms carry the play fields; names are in optional help.
             }
-            var l = GameHud.Label("V" + r, labelParent, pos, pos, new Vector2(.5f, .5f), textPos, new Vector2(230, 150), t.fields[i], size, col);
-            l.fontStyle = FontStyles.Bold;
-            labels[i] = l;
+            float font = ticket.definitionId == "big_maybe" ? (i == 0 ? size.y * .68f : size.y * .39f)
+                : leaf ? size.y * .34f : size.y * .66f;
+            var label = GameHud.Label("Value", field, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), new Vector2(0, leaf ? -size.y * .25f : 0),
+                leaf ? new Vector2(0, -size.y * .45f) : new Vector2(-6, -4), value.Replace("x", "×"), font, new Color(.045f, .075f, .12f));
+            label.fontStyle = FontStyles.Bold; label.enableAutoSizing = true; label.fontSizeMax = font; label.fontSizeMin = font * .7f;
         }
     }
 
     void Update()
     {
         if (!IsOpen || ticket == null) return;
-        var mouse = Mouse.current;
-        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame) RevealAll();
-        if (Keyboard.current != null && collect.gameObject.activeSelf && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame))
+        var kb = Keyboard.current; var pad = Gamepad.current; var mouse = Mouse.current;
+        if ((kb?.escapeKey.wasPressedThisFrame ?? false) || (pad?.buttonEast.wasPressedThisFrame ?? false)) { hud.CloseScratch(); return; }
+        if ((kb?.rKey.wasPressedThisFrame ?? false) || (pad?.buttonWest.wasPressedThisFrame ?? false)) RevealAll();
+        if (ticket == null) return;
+        if (ticket.Ready && ((kb?.eKey.wasPressedThisFrame ?? false) || (kb?.enterKey.wasPressedThisFrame ?? false) || (pad?.buttonNorth.wasPressedThisFrame ?? false))) { hud.Collect(ticket); return; }
+        if (mouse != null && mouse.delta.ReadValue().sqrMagnitude > 1) padActive = false;
+        if (pad != null && pad.leftStick.ReadValue().sqrMagnitude > .01f) { padActive = true; padCursor += pad.leftStick.ReadValue() * (Screen.width * .65f * Time.unscaledDeltaTime); }
+        padCursor = new Vector2(Mathf.Clamp(padCursor.x, 0, Screen.width), Mathf.Clamp(padCursor.y, 0, Screen.height));
+        Vector2 pointer = padActive ? padCursor : mouse?.position.ReadValue() ?? padCursor;
+        bool pressed = padActive ? pad.buttonSouth.isPressed : (mouse?.leftButton.isPressed ?? false);
+        var touch = Touchscreen.current?.primaryTouch;
+        if (touch != null && touch.press.isPressed) { pointer = touch.position.ReadValue(); pressed = true; }
+        RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)root.transform, pointer, null, out var rootLocal);
+        coin.anchoredPosition = rootLocal;
+        coin.gameObject.SetActive(RectTransformUtility.RectangleContainsScreenPoint(cardRect, pointer));
+        if (pressed && RectTransformUtility.RectangleContainsScreenPoint(cardRect, pointer))
         {
-            hud.Collect(ticket);
-            return;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(cardRect, pointer, null, out var local);
+            var p = new Vector2((local.x / cardRect.rect.width + .5f) * W, (local.y / cardRect.rect.height + .5f) * H);
+            PaintLine(painting ? lastPaint : p, p); lastPaint = p; painting = true;
         }
-        if (mouse != null)
-        {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)root.transform, mouse.position.ReadValue(), null, out var rootLocal);
-            coin.anchoredPosition = rootLocal;
-            if (mouse.leftButton.isPressed)
+        else painting = false;
+        scrape.volume = Mathf.MoveTowards(scrape.volume, dirty && !reducedEffects ? .24f : 0, Time.unscaledDeltaTime * 3);
+        if (dirty && ticket != null) Flush();
+        if (fieldViews != null)
+            for (int i = 0; i < fieldViews.Length; i++)
             {
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(cardRect, mouse.position.ReadValue(), null, out var local);
-                var size = cardRect.rect.size;
-                var p = new Vector2((local.x / size.x + .5f) * W, (local.y / size.y + .5f) * H);
-                PaintLine(painting ? lastPaint : p, p);
-                lastPaint = p;
-                painting = true;
+                pulses[i] = Mathf.Max(0, pulses[i] - Time.unscaledDeltaTime * 4);
+                fieldViews[i].localScale = Vector3.one * (1 + (reducedEffects ? 0 : Mathf.Sin(pulses[i] * Mathf.PI) * .08f));
             }
-            else painting = false;
-        }
-        scrapeLevel = Mathf.MoveTowards(scrapeLevel, dirty ? .3f : 0f, Time.deltaTime * (dirty ? 3f : 2f));
-        scrape.volume = scrapeLevel;
-        if (dirty)
-        {
-            foil.SetPixels32(foilPixels);
-            foil.Apply();
-            dirty = false;
-            UpdateResult();
-        }
     }
 
-    /// <summary>Scratches from a to b in texture pixels. Public so the automated checks can drive it.</summary>
     public void PaintLine(Vector2 a, Vector2 b)
     {
+        if (ticket == null) return;
+        a = new Vector2(Mathf.Clamp(a.x, -Brush, W + Brush), Mathf.Clamp(a.y, -Brush, H + Brush));
+        b = new Vector2(Mathf.Clamp(b.x, -Brush, W + Brush), Mathf.Clamp(b.y, -Brush, H + Brush));
         int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b) / (Brush * .5f)));
-        for (int s = 0; s <= steps; s++) PaintDot(Vector2.Lerp(a, b, s / (float)steps));
+        for (int s = 0; s <= steps && ticket != null; s++) PaintDot(Vector2.Lerp(a, b, s / (float)steps));
     }
-
     void PaintDot(Vector2 p)
     {
         int cx = Mathf.RoundToInt(p.x), cy = Mathf.RoundToInt(p.y);
@@ -215,31 +186,86 @@ public class ScratchScreen : MonoBehaviour
             {
                 int dx = x - cx, dy = y - cy;
                 if (dx * dx + dy * dy > Brush * Brush) continue;
-                // Rough, broken edge so it reads as scraped foil rather than a clean circle
-                if (dx * dx + dy * dy > Brush * Brush * .55f && ((x * 7 + y * 13) ^ (x * y)) % 3 == 0) continue;
-                int i = y * W + x;
-                if (regionOf[i] == 0 || foilPixels[i].a == 0) continue;
-                foilPixels[i].a = 0;
-                dirty = true;
-                int r = regionOf[i];
-                regionCleared[r]++;
-                if (!ticket.revealed[r - 1] && regionCleared[r] >= regionTotal[r] * ClearAt) ClearRegion(r);
+                if (dx * dx + dy * dy > Brush * Brush * .6f && ((x * 7 + y * 13) ^ (x * y)) % 3 == 0) continue;
+                int i = y * W + x, r = face.regions[i] - 1;
+                if (r < 0 || foilPixels[i].a == 0) continue;
+                foilPixels[i].a = 0; dirty = true; regionCleared[r]++;
+                if (!ticket.revealed[r] && regionCleared[r] >= face.totals[r] * ClearAt)
+                {
+                    if (!hud.RevealRegion(ticket, r)) { hud.CloseScratch(); return; }
+                    ClearVisualRegion(r);
+                }
             }
     }
-
-    void ClearRegion(int r)
+    void ClearVisualRegion(int r)
     {
-        ticket.revealed[r - 1] = true;
-        for (int i = 0; i < foilPixels.Length; i++)
-            if (regionOf[i] == r) foilPixels[i].a = 0;
-        dirty = true;
+        regionCleared[r] = face.totals[r];
+        for (int i = 0; i < foilPixels.Length; i++) if (face.regions[i] == r + 1) foilPixels[i].a = 0;
+        pulses[r] = 1; dirty = true;
     }
-
     public void RevealAll()
     {
-        for (int r = 1; r < regionTotal.Length; r++) ClearRegion(r);
+        if (ticket == null) return;
+        if (!hud.RevealAll(ticket)) { hud.CloseScratch(); return; }
+        for (int r = 0; r < ticket.fields.Length; r++) ClearVisualRegion(r);
+        Flush();
+    }
+    public void Flush()
+    {
+        if (ticket == null || foil == null) return;
+        foil.SetPixels32(foilPixels); foil.Apply(); dirty = false; UpdateResult();
     }
 
+    void UpdateResult()
+    {
+        if (ticket == null) return;
+        helpButton.GetComponentInChildren<TextMeshProUGUI>().text = "TEXT HELP: " + (textHelp ? "ON" : "OFF");
+        effectsButton.GetComponentInChildren<TextMeshProUGUI>().text = "EFFECTS: " + (reducedEffects ? "LOW" : "ON");
+        brushButton.GetComponentInChildren<TextMeshProUGUI>().text = "BRUSH: " + new[] { "SMALL", "MEDIUM", "LARGE" }[brushIndex];
+        collect.gameObject.SetActive(ticket.Ready);
+        int revealed = ticket.revealed.Count(v => v);
+        if (!ticket.Ready)
+            result.text = $"<b>{revealed} / {ticket.fields.Length} AREAS REVEALED</b>\n<size=28>{LiveProgress()}</size>";
+        else
+        {
+            long net = ticket.Total - ticket.price;
+            string heading = net > 0 ? $"NET +{TicketGenerator.Money(net)}" : net == 0 ? "STAKE RETURNED" : ticket.Total > 0 ? "PARTIAL RETURN" : "NO PRIZE THIS TIME";
+            result.text = $"<b>{heading}</b>\n<size=27>Base prize {TicketGenerator.Money(ticket.payout)} + rebate {TicketGenerator.Money(ticket.rebate)}\nTicket cost {TicketGenerator.Money(ticket.price)} · Net {(net < 0 ? "-" : "+")}{TicketGenerator.Money(Math.Abs(net))}\n+{ticket.repAward} reputation · +1 album progress</size>";
+            collect.GetComponentInChildren<TextMeshProUGUI>().text = $"COLLECT {TicketGenerator.Money(ticket.Total)} / FINISH TICKET";
+            if (!announced) { announced = true; if (!reducedEffects) ding.PlayOneShot(net > 0 ? winSound : neutralSound); }
+        }
+        help.text = textHelp ? TextHelp()
+            : ticket.definitionId == "gold_teeth" ? "GOLD TEETH / PRIZE\n0–2: $0    3: $2    4: $4    5: $8\n6: $20    7: $50    8: $100\nThe tiers do not stack."
+            : "Results are fixed when you buy.\nScratch order and Reveal All pay the same.\nPut it back at any time. Finished areas are saved.";
+        help.fontSize = textHelp ? 22 : 25;
+    }
+    string TextHelp()
+    {
+        var entries = ticket.fields.Select((v, i) => $"{i + 1}. {(ticket.revealed[i] ? Friendly(v) : "Covered")}").ToArray();
+        return string.Join("\n", Enumerable.Range(0, (entries.Length + 1) / 2).Select(row =>
+            entries[row * 2] + (row * 2 + 1 < entries.Length ? "    |    " + entries[row * 2 + 1] : "")));
+    }
+    static string Friendly(string value)
+    {
+        switch (value) { case "GOLD": return "Gold tooth"; case "GAP": return "Empty socket"; case "COIN": return "Coin"; case "STAR": return "Star"; case "BOLT": return "Lightning bolt"; case "BELL": return "Bell"; default: return value.Replace("\n", " / ").Replace("x", "×"); }
+    }
+    string LiveProgress()
+    {
+        bool Seen(int i) => ticket.revealed[i];
+        long Cents(string s) => (long)(decimal.Parse(s.TrimStart('$'), NumberStyles.Number, CultureInfo.InvariantCulture) * 100);
+        switch (ticket.definitionId)
+        {
+            case "double_oops":
+                return string.Join("\n", Enumerable.Range(0, 2).Select(r => !Seen(r * 3) || !Seen(r * 3 + 1) ? $"Row {r + 1}: reveal both symbols"
+                    : ticket.fields[r * 3] != ticket.fields[r * 3 + 1] ? $"Row {r + 1}: no pair"
+                    : Seen(r * 3 + 2) ? $"Row {r + 1}: pair! {ticket.fields[r * 3 + 2]}" : $"Row {r + 1}: pair! Reveal the prize"));
+            case "gold_teeth": return $"{ticket.fields.Where((v, i) => Seen(i) && v == "GOLD").Count()} gold teeth uncovered";
+            case "big_maybe": return !Seen(0) ? "Reveal the big number to compare your finds." : $"Target: {ticket.fields[0]}\n" + (Enumerable.Range(1, 6).Any(i => Seen(i) && ticket.fields[i].Split('\n')[0] == ticket.fields[0]) ? "Matching number uncovered!" : "Keep looking for the match.");
+            default:
+                long sum = Enumerable.Range(0, 4).Where(Seen).Sum(i => Cents(ticket.fields[i]));
+                return $"Uncovered leaves: {TicketGenerator.Money(sum)}\nMultiplier: {(Seen(4) ? ticket.fields[4].Replace("x", "×") : "covered")}";
+        }
+    }
     static Sprite CircleSprite()
     {
         const int s = 64;
@@ -287,19 +313,4 @@ public class ScratchScreen : MonoBehaviour
         return c;
     }
 
-    void UpdateResult()
-    {
-        int left = System.Array.FindAll(ticket.revealed, v => !v).Length;
-        bool done = left == 0;
-        if (done && !announced)
-        {
-            announced = true;
-            ding.PlayOneShot(ResultClip(ticket.payout > 0));
-        }
-        collect.gameObject.SetActive(done);
-        if (!done) { result.text = $"<size=32><color=#cccccc>{left} area{(left == 1 ? "" : "s")} left</color></size>"; return; }
-        result.text = ticket.payout > 0
-            ? $"<size=30><color=#dddddd>{ticket.summary}</color></size>\nYOU WIN {TicketGenerator.Money(ticket.payout)}"
-            : $"<size=30><color=#dddddd>{ticket.summary}</color></size>\nNo prize";
-    }
 }

@@ -6,12 +6,14 @@ public static class TicketIcons
 {
     const int S = 128;
     static readonly Dictionary<string, Texture2D> Cache = new Dictionary<string, Texture2D>();
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetCache() => Cache.Clear();
     static readonly Color Gold = new Color(.93f, .68f, .13f), Dark = new Color(.27f, .17f, .05f), Blue = new Color(.1f, .3f, .75f), Red = new Color(.78f, .16f, .12f);
 
     public static Texture2D For(string field)
     {
-        if (field != "COIN" && field != "BOLT" && field != "STAR" && field != "BELL" && field != "GOLD" && field != "GAP") return null;
-        if (Cache.TryGetValue(field, out var t)) return t;
+        if (field != "COIN" && field != "BOLT" && field != "STAR" && field != "BELL" && field != "GOLD" && field != "GAP" && field != "STACK" && field != "EMPTY") return null;
+        if (Cache.TryGetValue(field, out var t) && t != null) return t;
         t = new Texture2D(S, S, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
         var px = new Color[S * S];
         for (int y = 0; y < S; y++)
@@ -42,17 +44,36 @@ public static class TicketIcons
                 if (r > .8f || (r > .6f && r < .66f)) return Dark;
                 return InPoly(u, v, Dollar) ? Dark : Gold;
             case "STAR":
-                return Fill(InPoly(u, v, Star(.95f)), InPoly(u, v, Star(.72f)), Blue, Dark);
+                return Fill(InPoly(u, v, OuterStar), InPoly(u, v, InnerStar), Blue, Dark);
             case "BOLT":
                 return Fill(InPoly(u, v, Bolt), InPoly(u * 1.18f, v * 1.12f, Bolt), new Color(.95f, .75f, .1f), Dark);
             case "BELL":
                 bool bell = InPoly(u, v, BellShape) || new Vector2(u, v - .78f).magnitude < .13f || new Vector2(u, v + .75f).magnitude < .16f;
                 bool inner = InPoly(u * 1.16f, (v - .03f) * 1.14f, BellShape);
                 return Fill(bell, inner, Red, Dark);
+            case "STACK":
+                for (int i = 0; i < 3; i++)
+                {
+                    float cy = -.45f + i * .4f;
+                    float ellipse = u * u / .64f + (v - cy) * (v - cy) / .07f;
+                    if (ellipse < 1) return ellipse > .72f ? Dark : Gold;
+                    if (Mathf.Abs(u) < .79f && v > cy - .24f && v < cy) return Mathf.Abs(u) > .68f || ((int)((u + 1) * 18) % 4 == 0) ? Dark : Gold;
+                }
+                return Color.clear;
+            case "EMPTY":
+                float ring = u * u / .75f + v * v / .3f;
+                return ring < 1 && ring > .65f ? Dark : Color.clear;
+            case "GAP":
+                // An open socket, visibly different in silhouette from a filled tooth.
+                bool sides = Mathf.Abs(u) > .47f && Mathf.Abs(u) < .66f && v > -.1f && v < .4f;
+                float cup = Mathf.Sqrt(u * u + (v + .05f) * (v + .05f));
+                bool curve = v < -.05f && cup > .47f && cup < .66f;
+                bool dash = Mathf.Abs(u) < .2f && v > .12f && v < .25f;
+                return sides || curve || dash ? Dark : Color.clear;
             default:
                 bool tooth = InPoly(u, v, Tooth);
                 bool innerT = InPoly(u * 1.17f, v * 1.15f, Tooth);
-                return f == "GOLD" ? Fill(tooth, innerT, Gold, Dark) : Fill(tooth, innerT, new Color(.18f, .15f, .13f), new Color(.4f, .38f, .34f));
+                return Fill(tooth, innerT, Gold, Dark);
         }
     }
 
@@ -73,6 +94,8 @@ public static class TicketIcons
         }
         return p;
     }
+
+    static readonly Vector2[] OuterStar = Star(.95f), InnerStar = Star(.72f);
 
     static bool InPoly(float x, float y, Vector2[] p)
     {

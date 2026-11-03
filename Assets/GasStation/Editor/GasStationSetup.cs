@@ -409,62 +409,7 @@ public static class GasStationSetup
     }
 
     /// <summary>Plays every ticket type start to finish by scrubbing its foil, plus the limits and the free job. Call in Play mode.</summary>
-    public static string GameTest()
-    {
-        var hud = Object.FindAnyObjectByType<GameHud>();
-        var walker = Object.FindAnyObjectByType<FirstPersonWalker>();
-        var cash = typeof(GameHud).GetField("money", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        var log = new List<string> { TicketGenerator.Verify(100000), $"Start cash {TicketGenerator.Money(hud.Money)}" };
-        var cat = TicketCatalog.Load();
-        log.Add($"Can't overspend: {cat.Get("luck_ish").name} with $5 returned {hud.Buy(cat.Get("luck_ish"))}");
-        foreach (var def in cat.tickets)
-        {
-            cash.SetValue(hud, 2000L);
-            long before = hud.Money;
-            bool bought = hud.Buy(def);
-            var t = hud.HeldTicket;
-            hud.StartScratching();
-            var s = Object.FindAnyObjectByType<ScratchScreen>();
-            for (float y = 0; y < 768f; y += 14f) s.PaintLine(new Vector2(0f, y), new Vector2(511f, y));
-            bool allOpen = System.Array.TrueForAll(t.revealed, v => v);
-            long shown = TicketGenerator.Evaluate(t);
-            hud.Collect(t);
-            hud.Collect(t);   // a second collect must not pay again
-            bool paidRight = hud.Money == before - def.Price + t.payout;
-            log.Add($"{def.name}: bought {bought}, {t.fields.Length} areas all uncovered by scratching {allOpen}, shown {TicketGenerator.Money(shown)}, committed {TicketGenerator.Money(t.payout)}, paid once and correct {paidRight}");
-        }
-        cash.SetValue(hud, 2000L);
-        int count = 0;
-        while (hud.Buy(cat.Get("double_oops"))) count++;
-        log.Add($"Pockets stop at {count} tickets");
-        hud.Select(0);
-        var kept = hud.HeldTicket;
-        hud.StartScratching();
-        var sc = Object.FindAnyObjectByType<ScratchScreen>();
-        foreach (var y in new[] { 200f, 215f, 230f, 245f, 258f }) sc.PaintLine(new Vector2(85f, y), new Vector2(215f, y));
-        int openBefore = System.Array.FindAll(kept.revealed, v => v).Length;
-        hud.CloseScratch();
-        hud.StartScratching();
-        log.Add($"Put back and picked up again: same ticket {hud.HeldTicket == kept}, uncovered areas kept {openBefore} -> {System.Array.FindAll(kept.revealed, v => v).Length}");
-        hud.CloseScratch();
-        // Empty the pockets, go broke, then work the free job
-        for (int i = 0; i < GameHud.Slots; i++) { hud.Select(i); if (hud.HeldTicket != null) { hud.StartScratching(); hud.Collect(hud.HeldTicket); } }
-        cash.SetValue(hud, 0L);
-        var cc = walker.GetComponent<CharacterController>();
-        void Go(Vector3 p) { cc.enabled = false; walker.transform.position = p; cc.enabled = true; Physics.SyncTransforms(); }
-        hud.StartJob();
-        Go(new Vector3(20f, .2f, -20f));
-        bool farRefused = !hud.TryJobStep();
-        for (int trip = 0; trip < 2; trip++)
-        {
-            Go(GameHud.BoxPoint); hud.TryJobStep();
-            Go(GameHud.ShelfPoint); hud.TryJobStep();
-        }
-        log.Add($"Broke to free job: refused from far away {farRefused}, cash after shift {TicketGenerator.Money(hud.Money)}, job ended {!hud.JobActive}");
-        log.Add($"After the job, Double Oops is buyable: {hud.Buy(cat.Get("double_oops"))}");
-        Go(new Vector3(13f, .2f, -24f));
-        return string.Join("\n", log);
-    }
+    public static string GameTest() => TicketSystemChecks.RunPlayChecks();
 
     static void SetupCharacter(string path, IEnumerable<string> names)
     {
