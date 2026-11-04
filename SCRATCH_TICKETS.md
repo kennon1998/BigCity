@@ -5,16 +5,21 @@ Implemented from the final November 2 "Design scratch ticket system" packet, inc
 ## Play
 
 - Movement: **WASD**, mouse look, **Shift** to run, **Space** to jump, **V** for first/third person, **C** to change character. Walking and running are 50% faster (about 2.87 / 5.76 m/s for the taller character), with matching animation rates.
-- At the counter: **E** opens the shop, **1–4** buys, **5** clocks in/out. You can also press **E** beside the green staff time clock at the far end of the counter.
-- While clocked in, follow the task marker to the stockroom. Stand still and **hold E for 1.25 seconds** to pick up a box, then take it to the marked shelf and hold **E** again. Release E between actions. Moving out of reach, releasing the key, or opening a menu cancels an unfinished hold.
-- Each stocked box immediately adds **$1** to your wallet; every two boxes earn **2 reputation**. Keep working for as long as you like, then return to the time clock or shop to clock out. There is no entry fee or cash requirement. Clocking out keeps earned wages and returns an unfinished box without paying for it.
+- At the counter: **E** opens the shop, **1–4** buys. To clock in or out, stand on the floor ring facing the manager behind the counter and press **E**.
+- While clocked in, labeled boxes sit on the stockroom shelves, one for each product. The marker names the product running lowest, but any box is fine. Press **E** at a box to pick it up, with 6 items inside.
+- Each product has its own shelf spots. The marker and a green glow lead to the right one. Stand in front of it and hold **E**: items appear one at a time. Emptying a box pays **$1**.
+- If a spot is full, the box can go back to the shelves with no pay. Clocking out also returns an open box. Customers buy stock during your shift, so shelves keep needing work.
 - **1–5** or the wheel selects a pocket; **F** opens its ticket. Drag the mouse or touch to scratch; **R** reveals all; **E/Enter** collects a completed ticket; **Esc** puts it back.
 - In the scratch view, a gamepad uses the stick + **A** to scratch, **X** to reveal, **Y** to collect and **B** to put back. The existing world movement remains keyboard/mouse.
 - Text help, three brush sizes and reduced effects are free controls in the scratch view.
 
-Double Oops ($1) starts unlocked. Gold Teeth ($2), Big Maybe ($5) and Luck-ish ($10) unlock at 4, 12 and 24 reputation. Outcomes use the packet's exact weights. Results are committed at purchase; manual scratching and Reveal All share the same settlement.
+While scratching, foil throws sparks, winning spots pop with their prize and shake the card, and a heat bar and heartbeat build as wins stack up, with a drum roll on the last spot. Finishing a ticket spins three reels to a win banner, a rolling total and, on big wins, falling coins. The result is still fixed at purchase, any press skips the show, and reduced effects turns it off. While scratching, foil that could pay off next glows, judged only from what is already uncovered.
 
-The shop's station panel offers the Regular/Collector choice at 6 reputation, the $25 Counter Club at 24 reputation, protected savings in $5 increments, and family album progress. Regular returns 10% of price on settlement; Club raises it to 15%. Collector awards 2 reputation instead of 1, with no rebate. Issued tickets retain their original perk. Five settlements per family earn its stamp; the four-stamp plaque entitlement is recorded/displayed in the album. A separate physical plaque prop is not placed yet.
+Press **Tab** in the shop for the new tickets: Cross Town ($3), Spin the Block ($5), Stash House ($10) and Redline 7s ($20). They don't count toward the album or plaque.
+
+Double Oops ($1), Gold Teeth ($2), Big Maybe ($5) and Luck-ish ($10) are available immediately, subject to spending cash and pocket capacity. Outcomes use the packet's exact weights. Results are committed at purchase; manual scratching and Reveal All share the same settlement.
+
+The shop's station panel offers the optional Regular cash rebate, the $25 Counter Club, protected savings in $5 increments, and family album progress. Regular returns 10% of price on settlement; Club raises it to 15%. Issued tickets retain their original cash rebate. Five settlements per family earn its stamp; the four-stamp plaque entitlement is recorded/displayed in the album. A separate physical plaque prop is not placed yet.
 
 ## Artwork and saves
 
@@ -32,7 +37,7 @@ For work, use **Little City → Work → Check Movement and Animation**, then **
 
 - 9,600 generated layouts, covering every one of the 25 payout buckets under US, French and German locales; unique Big Maybe candidates and zero Luck-ish leaves.
 - Duplicate purchase/collect calls, premature collection, inventory/funds/unlock/range rejection, save/reload at pending/ready/settled states, simulated failed writes and real atomic file replacement.
-- Perk snapshots, 15% Club math, Collector rep vs album progress, savings isolation, free-job completion and four-family collection.
+- Perk snapshots, 15% Club math, album progress, savings isolation, free-job completion and four-family collection.
 - All four tickets bought, pocketed with partial scratches, manually finished, instantly revealed and collected once in the live Unity scene. Runtime texture validity is checked after entering Play mode.
 
 Screens were visually reviewed in the live editor. Gamepad/touch input paths are implemented; physical device testing remains. Existing unrelated PerfProbe API warnings and the URP layer-culling warning are outside this change.

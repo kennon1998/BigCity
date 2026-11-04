@@ -6,17 +6,15 @@ using System.Linq;
 using System.Security.Cryptography;
 using UnityEngine;
 
-public enum StationPerk { None, Regular, Collector }
-
 [Serializable] public class TicketSave
 {
     public int version = 1;
     public long money, savings;
-    public int reputation;
-    public StationPerk perk;
-    public bool counterClub;
     public int jobTripsLeft;
     public bool jobCarrying;
+    public string jobBoxId, jobProduct;
+    public int jobUnits;
+    public List<StockedSection> stockedSections = new List<StockedSection>();
     public int jobWageVersion, jobBoxesStocked;
     public long jobShiftEarnings;
     public List<Ticket> tickets = new List<Ticket>();
@@ -50,10 +48,10 @@ public sealed class TicketFileStore : ITicketStore
 }
 
 /// <summary>Local game authority. Every successful action saves before returning; failed writes roll back.
-/// Records retain their committed layouts, perk snapshots and settlement flags. No multiplayer transport is assumed.</summary>
+/// Records retain their committed layouts and settlement flags. No multiplayer transport is assumed.</summary>
 public sealed class TicketWallet
 {
-    public const int JobTrips = 2;
+    public const int JobTrips = 2, BoxUnits = 6;
     public TicketSave State { get; private set; }
     public readonly TicketCatalog Catalog;
     readonly ITicketStore store;
@@ -79,25 +77,40 @@ public sealed class TicketWallet
 
     public Ticket[] Pocket => State.tickets.Where(t => !t.settled).ToArray();
     public int Settlements(string id) => State.tickets.Count(t => t.settled && t.definitionId == id);
-    public bool HasPlaque => Catalog.tickets.All(t => Settlements(t.id) >= Catalog.progression.collection.settlements_per_family_stamp);
+    public bool HasPlaque => Catalog.tickets.Where(t => !t.beta).All(t => Settlements(t.id) >= Catalog.progression.collection.settlements_per_family_stamp);
     public Ticket Find(string id) => State.tickets.Find(t => t.id == id);
     public bool ClockedIn => State.jobTripsLeft > 0;
-    public long JobBoxPay => long.Parse(Catalog.progression.recovery_job.payout_cents, CultureInfo.InvariantCulture) / JobTrips;
+    public long JobBoxPay => 100; // Every completed box pays exactly $1.
 
     void BindAndValidate()
     {
-        if (State == null || State.version != 1 || State.money < 0 || State.savings < 0 || State.reputation < 0 || State.tickets == null)
+        if (State == null || State.version != 1 || State.money < 0 || State.savings < 0 || State.tickets == null)
             throw new InvalidDataException("The ticket save could not be read. The existing save has been preserved.");
         if (State.tickets.Select(t => t.id).Distinct().Count() != State.tickets.Count || State.jobTripsLeft < 0 || State.jobTripsLeft > JobTrips
             || State.jobWageVersion < 0 || State.jobWageVersion > 1 || State.jobBoxesStocked < 0 || State.jobShiftEarnings < 0
             || (State.jobCarrying && !ClockedIn))
             throw new InvalidDataException("The ticket ledger is invalid.");
+        // Saves from before the store planogram name shelf spots that no longer exist. Those shelves restart at their normal stock.
+        if (State.stockedSections == null) State.stockedSections = new List<StockedSection>();
+        State.stockedSections.RemoveAll(s => s == null || StockingLayout.ProductFor(s.id) == null);
+        if (State.stockedSections.Select(s => s.id).Distinct().Count() != State.stockedSections.Count)
+            throw new InvalidDataException("Invalid stocked sections.");
+        foreach (var s in State.stockedSections) s.units = Mathf.Clamp(s.units, 0, StockingLayout.Capacity(s.id));
+        // An older carried box counts as one item: it still pays once it's placed.
+        if (State.jobCarrying && (string.IsNullOrEmpty(State.jobBoxId) || !StockingLayout.Products.Contains(State.jobProduct) || State.jobUnits <= 0))
+        { State.jobBoxId = Guid.NewGuid().ToString("N"); State.jobProduct = NextProduct; State.jobUnits = 1; }
+        // Retired ticket types can't be played any more: refund the ones not yet finished.
+        foreach (var gone in State.tickets.Where(t => !Catalog.tickets.Any(d => d.id == t.definitionId)).ToArray())
+        {
+            if (!gone.settled) State.money = checked(State.money + gone.price);
+            State.tickets.Remove(gone);
+        }
         foreach (var t in State.tickets)
         {
             t.def = Catalog.Get(t.definitionId);
             if (t.rulesVersion != Catalog.balance_version || t.fields == null || t.revealed == null || t.highlight == null
                 || t.fields.Length != t.def.field_ids.Length || t.revealed.Length != t.fields.Length || t.highlight.Length != t.fields.Length
-                || t.price < 0 || t.rebate < 0 || t.repAward < 0 || TicketGenerator.Evaluate(t) != t.payout || (t.settled && !t.Ready))
+                || t.price < 0 || t.rebate < 0 || TicketGenerator.Evaluate(t) != t.payout || (t.settled && !t.Ready))
                 throw new InvalidDataException("The saved ticket is incompatible or damaged: " + t.id);
         }
         if (Pocket.Length > Catalog.purchase.inventory_capacity) throw new InvalidDataException("The saved pockets are invalid.");
@@ -137,7 +150,6 @@ public sealed class TicketWallet
         var def = Catalog.tickets.FirstOrDefault(t => t.id == typeId);
         if (def == null) { error = "Unknown ticket."; return false; }
         if (!atCounter) { error = "Buy tickets at the counter."; return false; }
-        if (State.reputation < def.unlock_rep) { error = $"{def.name} unlocks at {def.unlock_rep} station reputation."; return false; }
         if (Pocket.Length >= Catalog.purchase.inventory_capacity) { error = "Your pockets are full. Finish a ticket first."; return false; }
         if (State.money < def.Price) { error = "Not enough spending cash. The stocking job is always free."; return false; }
 
@@ -145,16 +157,6 @@ public sealed class TicketWallet
         if (TicketGenerator.Evaluate(issued) != issued.payout) { error = "The ticket result failed validation."; return false; }
         issued.purchaseRequestId = requestId;
         issued.rulesVersion = Catalog.balance_version;
-        issued.perkSnapshot = State.perk.ToString();
-        int basisPoints = 0;
-        if (State.perk == StationPerk.Regular)
-        {
-            basisPoints = State.counterClub
-                ? Catalog.progression.counter_club.regular_rebate_basis_points
-                : Catalog.progression.regular_rebate_basis_points;
-        }
-        issued.rebate = checked(issued.price * basisPoints / 10000);
-        issued.repAward = State.perk == StationPerk.Collector ? Catalog.progression.collector_rep_per_settled_ticket : Catalog.progression.rep_per_settled_ticket;
         if (!Commit(() =>
         {
             State.money -= issued.price;
@@ -193,30 +195,28 @@ public sealed class TicketWallet
         return Commit(() =>
         {
             State.money = checked(State.money + t.Total);
-            State.reputation = checked(State.reputation + t.repAward);
             t.settled = true;
             t.scratchMask = null;
         }, out error);
     }
 
-    public bool ChoosePerk(StationPerk perk, out string error)
-    {
-        error = null;
-        if (State.reputation < Catalog.progression.perk_unlock_rep) { error = $"Perks unlock at {Catalog.progression.perk_unlock_rep} reputation."; return false; }
-        if (perk != StationPerk.Regular && perk != StationPerk.Collector) { error = "Choose Regular or Collector."; return false; }
-        if (State.perk == perk) return true;
-        return Commit(() => State.perk = perk, out error);
-    }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    public bool AdminSetMoney(long cents, out string error) => Commit(() => State.money = cents, out error);
 
-    public bool BuyClub(out string error)
+    public bool AdminClearPockets(out string error) => Commit(() => State.tickets.RemoveAll(t => !t.settled), out error);
+
+    public bool AdminIssueTicket(TicketDef def, long payout, out Ticket ticket, out string error)
     {
-        error = null;
-        var club = Catalog.progression.counter_club;
-        long cost = long.Parse(club.price_cents, CultureInfo.InvariantCulture);
-        if (State.counterClub) return true;
-        if (State.reputation < club.unlock_rep || State.money < cost) { error = $"Counter Club needs {club.unlock_rep} reputation and {TicketGenerator.Money(cost)} spending cash."; return false; }
-        return Commit(() => { State.money -= cost; State.counterClub = true; }, out error);
+        ticket = null;
+        if (Pocket.Length >= Catalog.purchase.inventory_capacity) { error = "Your pockets are full."; return false; }
+        var issued = TicketGenerator.Build(def, payout, random);
+        issued.purchaseRequestId = Guid.NewGuid().ToString("N");
+        issued.rulesVersion = Catalog.balance_version;
+        if (!Commit(() => State.tickets.Add(issued), out error)) return false;
+        ticket = issued;
+        return true;
     }
+#endif
 
     public bool MoveSavings(long amount, bool deposit, out string error)
     {
@@ -237,6 +237,8 @@ public sealed class TicketWallet
         {
             State.jobTripsLeft = JobTrips;
             State.jobCarrying = false;
+            State.jobBoxId = State.jobProduct = null;
+            State.jobUnits = 0;
             State.jobWageVersion = 1;
             State.jobBoxesStocked = 0;
             State.jobShiftEarnings = 0;
@@ -270,33 +272,73 @@ public sealed class TicketWallet
             PayLegacyWork();
             State.jobTripsLeft = 0;
             State.jobCarrying = false;
+            State.jobBoxId = State.jobProduct = null;
+            State.jobUnits = 0;
         }, out error);
     }
 
-    public bool WorkStep(bool atTarget, out bool finished, out string error)
+    public string NextProduct => StockingLayout.Products[State.jobBoxesStocked % StockingLayout.Products.Length];
+
+    public int UnitsOn(string sectionId) => State.stockedSections.Find(s => s.id == sectionId)?.units ?? StockingLayout.StartingUnits(sectionId);
+    public bool HasRoom(string sectionId) => UnitsOn(sectionId) < StockingLayout.Capacity(sectionId);
+
+    void SetUnits(string sectionId, int units)
+    {
+        var section = State.stockedSections.Find(s => s.id == sectionId);
+        if (section == null) { section = new StockedSection { id = sectionId }; State.stockedSections.Add(section); }
+        section.units = units;
+    }
+
+    public bool PickUpBox(string product, bool atBox, out string error)
     {
         error = null;
-        finished = false;
-        if (!atTarget || !ClockedIn) return false;
-        if (!State.jobCarrying)
-            return Commit(() => State.jobCarrying = true, out error);
-
-        bool completesRound = State.jobTripsLeft == 1;
-        bool saved = Commit(() =>
+        if (!atBox || !ClockedIn || State.jobCarrying || !StockingLayout.Products.Contains(product)) return false;
+        return Commit(() =>
         {
+            State.jobCarrying = true;
+            State.jobBoxId = Guid.NewGuid().ToString("N");
+            State.jobProduct = product;
+            State.jobUnits = BoxUnits;
+        }, out error);
+    }
+
+    public bool PutBackBox(bool atBoxes, out string error)
+    {
+        error = null;
+        if (!atBoxes || !ClockedIn || !State.jobCarrying) return false;
+        return Commit(() =>
+        {
+            State.jobCarrying = false;
+            State.jobBoxId = State.jobProduct = null;
+            State.jobUnits = 0;
+        }, out error);
+    }
+
+    /// <summary>Puts one item in its spot on the shelf. Emptying the box earns its pay.</summary>
+    public bool PlaceUnit(string sectionId, bool atTarget, out string error)
+    {
+        error = null;
+        if (!atTarget || !ClockedIn || !State.jobCarrying || StockingLayout.ProductFor(sectionId) != State.jobProduct || !HasRoom(sectionId)) return false;
+        return Commit(() =>
+        {
+            SetUnits(sectionId, UnitsOn(sectionId) + 1);
+            if (--State.jobUnits > 0) return;
             PayLegacyWork();
             PayBoxes(1);
             State.jobCarrying = false;
-            State.jobTripsLeft--;
-            if (State.jobTripsLeft == 0)
-            {
-                State.reputation = checked(State.reputation + Catalog.progression.recovery_job.rep);
-                State.jobTripsLeft = JobTrips;
-            }
+            State.jobBoxId = State.jobProduct = null;
+            if (--State.jobTripsLeft == 0) State.jobTripsLeft = JobTrips;
         }, out error);
-        // Completing a round awards reputation but leaves the player clocked in.
-        finished = saved && completesRound;
-        return saved;
+    }
+
+    /// <summary>A customer buys something, so shelves keep needing work.</summary>
+    public bool SellUnit(out string error)
+    {
+        error = null;
+        var stocked = StockingLayout.Data.sections.Where(s => UnitsOn(s.id) > 0).ToArray();
+        if (stocked.Length == 0) return false;
+        var sold = stocked[random.Next(stocked.Length)];
+        return Commit(() => SetUnits(sold.id, UnitsOn(sold.id) - 1), out error);
     }
 }
 

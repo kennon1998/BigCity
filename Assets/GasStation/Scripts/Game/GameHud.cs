@@ -16,17 +16,21 @@ public class GameHud : MonoBehaviour
     public Transform rackPoint;
     public float rackRange = 2.8f;
     public HeldTicket held;
-    public static readonly Vector3 BoxPoint = new Vector3(6.9f, .2f, 11.8f), ShelfPoint = new Vector3(4.6f, .2f, 2.4f);
+    public static readonly Vector3 BoxPoint = new Vector3(6.9f, .2f, 11.8f);
     public TicketWallet Wallet { get; private set; }
     public long Money => Wallet?.State.money ?? 0;
     public bool JobActive => Wallet != null && Wallet.ClockedIn;
-    public Vector3 JobTarget => Wallet != null && Wallet.State.jobCarrying ? ShelfPoint : BoxPoint;
+    public Vector3 JobTarget => Work != null && JobActive ? Work.TargetPoint : BoxPoint;
     public Ticket HeldTicket => Wallet?.Pocket.ElementAtOrDefault(selected);
     public bool NearCounter => walker != null && rackPoint != null && Vector3.Distance(walker.transform.position, rackPoint.position) < rackRange;
     public bool ScratchOpen => scratch != null && scratch.IsOpen;
     bool ShopOpen => shopPanel != null && shopPanel.activeSelf;
     bool StationOpen => stationPanel != null && stationPanel.activeSelf;
-    int selected;
+    public bool AnyMenuOpen => ShopOpen || StationOpen || ScratchOpen;
+    int selected, shopPage;
+    GameObject[] shopPages;
+    UnityEngine.UI.Button pageButton;
+    TicketDef[] ShopTickets => catalog.tickets.Where(t => t.shop_page == shopPage).ToArray();
     TicketCatalog catalog;
     Canvas canvas;
     GameObject shopPanel, stationPanel;
@@ -38,7 +42,7 @@ public class GameHud : MonoBehaviour
     readonly List<(UnityEngine.UI.Button button, TicketDef def)> buyButtons = new List<(UnityEngine.UI.Button, TicketDef)>();
     ScratchScreen scratch;
     public StationWork Work { get; private set; }
-    UnityEngine.UI.Button regularButton, collectorButton, clubButton, depositButton, withdrawButton, jobButton;
+    UnityEngine.UI.Button depositButton, withdrawButton;
 
     public Texture2D Art(string id) => TicketArt.Get(id).closed;
     void Start()
@@ -50,6 +54,11 @@ public class GameHud : MonoBehaviour
         Work = gameObject.AddComponent<StationWork>();
         Work.Build(this, canvas.transform);
         gameObject.AddComponent<TicketRackArt>().Apply();
+        gameObject.AddComponent<TicketDisplayCards>().Build(catalog);
+        gameObject.AddComponent<CigaretteWall>().Build();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        gameObject.AddComponent<AdminPanel>().Build(this);
+#endif
         RefreshAll();
         if (loadError != null) { Toast(loadError); toastUntil = float.PositiveInfinity; }
     }
@@ -65,7 +74,7 @@ public class GameHud : MonoBehaviour
     public void StartJob()
     {
         if (Wallet == null || JobActive) return;
-        if (!NearCounter && (Work == null || !Work.NearClock)) { Toast("Clock in at the station counter."); return; }
+        if (Work == null || !Work.NearClock) { Toast("Talk to the manager to clock in."); return; }
         if (!Wallet.StartJob(out string error)) { Toast(error); return; }
         OpenShop(false); OpenStation(false);
         Toast($"Clocked in. Stock boxes for {TicketGenerator.Money(Wallet.JobBoxPay)} each. Follow the marker to the stockroom.");
@@ -74,19 +83,24 @@ public class GameHud : MonoBehaviour
     public void ClockOut()
     {
         if (Wallet == null || !JobActive) return;
-        if (!NearCounter && (Work == null || !Work.NearClock)) { Toast("Return to the time clock to clock out."); return; }
+        if (Work == null || !Work.NearClock) { Toast("Talk to the manager to clock out."); return; }
         if (!Wallet.ClockOut(out string error)) { Toast(error); return; }
         Toast($"Clocked out. {Wallet.State.jobBoxesStocked} boxes stocked / {TicketGenerator.Money(Wallet.State.jobShiftEarnings)} earned. Wages are in your wallet.");
         RefreshAll();
     }
-    void ToggleJob() { if (JobActive) ClockOut(); else StartJob(); }
     public bool TryJobStep()
     {
         if (!JobActive || walker == null) return false;
-        if (!Wallet.WorkStep(Work != null && Work.CanReachTarget, out bool finished, out string error))
-        { if (error != null) Toast(error); return false; }
-        Toast(Wallet.State.jobCarrying ? "Box picked up. Take it to the marked shelf."
-            : $"Shelf stocked. +{TicketGenerator.Money(Wallet.JobBoxPay)}" + (finished ? $" / +{catalog.progression.recovery_job.rep} reputation." : ".") + " Pick up another box or clock out.");
+        if (Work == null) return false;
+        string error = null, product = Wallet.State.jobProduct;
+        bool carrying = Wallet.State.jobCarrying, puttingBack = false, success;
+        if (carrying && Work.CanReachTarget) success = Wallet.PlaceUnit(Work.TargetSectionId, true, out error);
+        else if (carrying) { success = Wallet.PutBackBox(Work.NearBox != null, out error); puttingBack = true; }
+        else success = Work.NearBox != null && Wallet.PickUpBox(Work.NearBox.Product, true, out error);
+        if (!success) { if (error != null) Toast(error); return false; }
+        if (!carrying) Toast($"{StockingLayout.Label(Wallet.State.jobProduct)} box picked up. Follow the marker to its shelf spot.");
+        else if (puttingBack) Toast("Box put back.");
+        else if (!Wallet.State.jobCarrying) Toast($"{StockingLayout.Label(product)} box emptied. +{TicketGenerator.Money(Wallet.JobBoxPay)}. Grab the next box.");
         RefreshAll(); return true;
     }
     public void Select(int slot) { selected = Mathf.Clamp(slot, 0, Slots - 1); RefreshAll(); }
@@ -129,7 +143,7 @@ public class GameHud : MonoBehaviour
         long net = receipt.Total - receipt.price;
         selected = Mathf.Clamp(selected, 0, Mathf.Max(0, Wallet.Pocket.Length - 1));
         CloseScratch();
-        Toast($"{receipt.def.name}: {TicketGenerator.Money(receipt.payout)} prize + {TicketGenerator.Money(receipt.rebate)} rebate. Net {(net < 0 ? "-" : "+")}{TicketGenerator.Money(Math.Abs(net))}. +{receipt.repAward} rep.");
+        Toast($"{receipt.def.name}: {TicketGenerator.Money(receipt.Total)} prize. Net {(net < 0 ? "-" : "+")}{TicketGenerator.Money(Math.Abs(net))}.");
     }
     void Update()
     {
@@ -145,8 +159,9 @@ public class GameHud : MonoBehaviour
             else if (kb.fKey.wasPressedThisFrame) StartScratching();
             else
             {
-                for (int i = 0; i < catalog.tickets.Length; i++) if (kb[Key.Digit1 + i].wasPressedThisFrame) Buy(catalog.tickets[i]);
-                if (kb.digit5Key.wasPressedThisFrame) ToggleJob();
+                var page = ShopTickets;
+                for (int i = 0; i < page.Length; i++) if (kb[Key.Digit1 + i].wasPressedThisFrame) Buy(page[i]);
+                if (kb.tabKey.wasPressedThisFrame) ShowShopPage((shopPage + 1) % shopPages.Length);
             }
             return;
         }
@@ -155,21 +170,19 @@ public class GameHud : MonoBehaviour
         if (wheel != 0) Select((selected + (wheel < 0 ? 1 : Slots - 1)) % Slots);
         if (kb.fKey.wasPressedThisFrame) StartScratching();
         if (kb.eKey.wasPressedThisFrame && !workInput && NearCounter) OpenShop(true);
-        promptText.text = Work?.Prompt ?? (NearCounter ? "<b>E</b>  Tickets / clock in for work" : HeldTicket != null ? "<b>F</b>  Scratch ticket" : "");
+        promptText.text = Work?.Prompt ?? (NearCounter ? "<b>E</b>  Tickets" : HeldTicket != null ? "<b>F</b>  Scratch ticket" : "");
     }
     public void Toast(string text)
     {
         if (toastText == null || string.IsNullOrEmpty(text)) return;
         toastText.text = text; toastText.gameObject.SetActive(true); toastUntil = Time.unscaledTime + 5f;
     }
-    void RefreshAll()
+    public void RefreshAll()
     {
         if (canvas == null) return;
         var state = Wallet?.State;
         var pocket = Wallet?.Pocket ?? Array.Empty<Ticket>();
         moneyText.text = TicketGenerator.Money(Money);
-        jobButton.interactable = state != null;
-        jobButton.GetComponentInChildren<TextMeshProUGUI>().text = JobActive ? "5. CLOCK OUT" : $"5. CLOCK IN / {TicketGenerator.Money(Wallet?.JobBoxPay ?? 100)} PER BOX";
         for (int i = 0; i < Slots; i++)
         {
             bool has = i < pocket.Length; slotArt[i].gameObject.SetActive(has);
@@ -178,32 +191,23 @@ public class GameHud : MonoBehaviour
         }
         foreach (var (button, def) in buyButtons)
         {
-            bool unlocked = state != null && state.reputation >= def.unlock_rep;
-            button.interactable = unlocked && Money >= def.Price && pocket.Length < Slots;
-            button.GetComponentInChildren<TextMeshProUGUI>().text = !unlocked ? $"UNLOCK AT {def.unlock_rep} REP" : pocket.Length == Slots ? "POCKETS FULL" : $"{def.slot}. BUY {TicketGenerator.Money(def.Price)}";
+            bool available = state != null;
+            button.interactable = available && Money >= def.Price && pocket.Length < Slots;
+            button.GetComponentInChildren<TextMeshProUGUI>().text = pocket.Length == Slots ? "POCKETS FULL" : $"{def.slot}. BUY {TicketGenerator.Money(def.Price)}";
         }
-        shopNote.text = $"Cash {TicketGenerator.Money(Money)}  |  Rep {state?.reputation ?? 0}  |  Saved {TicketGenerator.Money(state?.savings ?? 0)}  |  Pockets {pocket.Length}/{Slots}  |  <b>E / Esc</b> leave";
+        shopNote.text = $"Cash {TicketGenerator.Money(Money)}  |  Saved {TicketGenerator.Money(state?.savings ?? 0)}  |  Pockets {pocket.Length}/{Slots}  |  <b>E / Esc</b> leave";
         if (state != null)
         {
             var p = catalog.progression;
-            regularButton.interactable = collectorButton.interactable = state.reputation >= p.perk_unlock_rep;
-            regularButton.GetComponentInChildren<TextMeshProUGUI>().text = state.perk == StationPerk.Regular ? "REGULAR SELECTED" : "REGULAR / CASH REBATE";
-            collectorButton.GetComponentInChildren<TextMeshProUGUI>().text = state.perk == StationPerk.Collector ? "COLLECTOR SELECTED" : "COLLECTOR / DOUBLE REP";
-            clubButton.interactable = !state.counterClub && state.reputation >= p.counter_club.unlock_rep && state.money >= long.Parse(p.counter_club.price_cents);
-            clubButton.GetComponentInChildren<TextMeshProUGUI>().text = state.counterClub ? "COUNTER CLUB OWNED" : "COUNTER CLUB / $25";
             depositButton.interactable = state.money >= 500;
             withdrawButton.interactable = state.savings >= 500;
-            string stamps = string.Join("\n", catalog.tickets.Select(d => $"{d.name}    {Mathf.Min(Wallet.Settlements(d.id), p.collection.settlements_per_family_stamp)}/{p.collection.settlements_per_family_stamp}"));
-            stationNote.text = $"<b>{state.reputation} STATION REPUTATION</b>\nEvery settled ticket earns rep, including losses. Stocking pays {TicketGenerator.Money(Wallet.JobBoxPay)}/box and +{p.recovery_job.rep} rep every {TicketWallet.JobTrips} boxes.\n\n"
-                + $"<b>PERK: {state.perk.ToString().ToUpperInvariant()}</b>\nChoose at {p.perk_unlock_rep} rep. Regular: {(state.counterClub ? 15 : 10)}% of the ticket price back. Collector: 2 rep per ticket. Changes affect future purchases.\n\n"
-                + $"<b>COUNTER CLUB {(state.counterClub ? "OWNED" : "$25 / 24 REP")}</b>\nRaises Regular to 15%. Collector still earns rep only.\n\n"
+            string stamps = string.Join("\n", catalog.tickets.Where(d => !d.beta).Select(d => $"{d.name}    {Mathf.Min(Wallet.Settlements(d.id), p.collection.settlements_per_family_stamp)}/{p.collection.settlements_per_family_stamp}"));
+            stationNote.text = $"<b>STATION WORK</b>\nStocking pays {TicketGenerator.Money(Wallet.JobBoxPay)} per completed box.\n\n"
                 + $"<b>PROTECTED SAVINGS: {TicketGenerator.Money(state.savings)}</b>\nTickets only spend wallet cash. {(state.savings >= 5000 ? "First $50 saved! Ready for your next city venture." : "First milestone: $50 set aside.")}\n\n"
                 + $"<b>TICKET ALBUM</b>\n{stamps}\n{(Wallet.HasPlaque ? "ALL FOUR STAMPS — COUNTER COLLECTOR PLAQUE EARNED" : "Settle 5 of each family to earn the cosmetic counter plaque.")}";
         }
         if (held != null) held.Show(state != null && state.jobCarrying ? null : HeldTicket, HeldTicket != null ? Art(HeldTicket.definitionId) : null);
     }
-    void Choose(StationPerk p) { if (Wallet == null) return; if (!Wallet.ChoosePerk(p, out var error)) Toast(error); else Toast(p + " selected for your next purchases."); RefreshAll(); }
-    void Club() { if (Wallet == null) return; if (!Wallet.BuyClub(out var error)) Toast(error); else Toast("Counter Club membership is active."); RefreshAll(); }
     void Savings(bool deposit) { if (Wallet == null) return; if (!Wallet.MoveSavings(500, deposit, out var error)) Toast(error); RefreshAll(); }
 
     public static RectTransform Rect(string name, Transform parent, Vector2 aMin, Vector2 aMax, Vector2 pivot, Vector2 pos, Vector2 size)
@@ -298,12 +302,15 @@ public class GameHud : MonoBehaviour
         shopPanel = Panel("Shop", parent, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, new Color(.025f, .035f, .045f, .98f)).gameObject;
         shopPanel.GetComponent<UnityEngine.UI.Image>().raycastTarget = true;
         Label("Title", shopPanel.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -65), new Vector2(900, 70), "THE SCRATCH COUNTER", 48, Color.white).fontStyle = FontStyles.Bold;
-        jobButton = Button("Job", shopPanel.transform, new Vector2(-690, -100), new Vector2(400, 64), "5. CLOCK IN / $1 PER BOX", new Color(.16f, .3f, .45f), ToggleJob, new Vector2(.5f, 1));
-        Button("Station", shopPanel.transform, new Vector2(690, -100), new Vector2(400, 64), "PERKS / SAVINGS / ALBUM", new Color(.3f, .23f, .14f), () => OpenStation(true), new Vector2(.5f, 1));
+        Button("Station", shopPanel.transform, new Vector2(690, -100), new Vector2(400, 64), "SAVINGS / ALBUM", new Color(.3f, .23f, .14f), () => OpenStation(true), new Vector2(.5f, 1));
+        shopPages = new[] { ShopPage("Classic"), ShopPage("New") };
+        pageButton = Button("Page", shopPanel.transform, new Vector2(-690, -100), new Vector2(400, 64), "", new Color(.16f, .3f, .45f), () => ShowShopPage((shopPage + 1) % shopPages.Length), new Vector2(.5f, 1));
         for (int i = 0; i < catalog.tickets.Length; i++)
         {
             var def = catalog.tickets[i];
-            var col = Panel(def.id, shopPanel.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2((i - 1.5f) * 444, -24), new Vector2(424, 780), new Color(.075f, .09f, .105f));
+            var family = catalog.tickets.Where(t => t.shop_page == def.shop_page).ToArray();
+            float column = Array.IndexOf(family, def) - (family.Length - 1) / 2f;
+            var col = Panel(def.id, shopPages[def.shop_page].transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(column * 444, -24), new Vector2(424, 780), new Color(.075f, .09f, .105f));
             var ra = Rect("Card", col.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -14), new Vector2(198, 297)).gameObject.AddComponent<UnityEngine.UI.RawImage>();
             ra.texture = Art(def.id); ra.raycastTarget = false;
             Label("Rule", col.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -325), new Vector2(390, 110), ShortRule(def.id), 23, new Color(.9f, .9f, .85f));
@@ -314,7 +321,15 @@ public class GameHud : MonoBehaviour
         }
         Button("ScratchHeld", shopPanel.transform, new Vector2(0, 76), new Vector2(420, 58), "F. SCRATCH HELD TICKET", new Color(.2f, .34f, .45f), StartScratching, new Vector2(.5f, 0));
         shopNote = Label("Note", shopPanel.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 10), new Vector2(1800, 42), "", 24, Color.white);
+        ShowShopPage(0);
         shopPanel.SetActive(false);
+    }
+    GameObject ShopPage(string name) => Rect(name, shopPanel.transform, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero).gameObject;
+    void ShowShopPage(int page)
+    {
+        shopPage = page;
+        for (int i = 0; i < shopPages.Length; i++) shopPages[i].SetActive(i == page);
+        pageButton.GetComponentInChildren<TextMeshProUGUI>().text = "TAB. " + new[] { "NEW TICKETS", "CLASSIC TICKETS" }[page];
     }
     public static string ShortRule(string id)
     {
@@ -323,6 +338,10 @@ public class GameHud : MonoBehaviour
             case "double_oops": return "Match the two symbols in a row. Add both winning row prizes.";
             case "gold_teeth": return "Count filled gold teeth. Empty sockets don't count. Win one tier.";
             case "big_maybe": return "Match the big number. Win only the prize below that match.";
+            case "spin_the_block": return "Uncover the wheel. Every bet that fits it pays.";
+            case "stash_house": return "Cash in the boxes, plus number matches. KEY pays now. ALL pays all 12.";
+            case "cross_town": return "Your letters fill the crossword. More finished words, bigger prize.";
+            case "redline_sevens": return "Three alike wins. Three 7s pay double. Nitro doubles the whole ticket.";
             default: return "Add the four cash leaves. Multiply that sum once by the center.";
         }
     }
@@ -330,12 +349,9 @@ public class GameHud : MonoBehaviour
     {
         stationPanel = Panel("Station", parent, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, new Color(.025f, .035f, .045f, .99f)).gameObject;
         stationPanel.GetComponent<UnityEngine.UI.Image>().raycastTarget = true;
-        Label("Title", stationPanel.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -65), new Vector2(1000, 70), "STATION REGULARS", 48, Color.white);
+        Label("Title", stationPanel.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -65), new Vector2(1000, 70), "SAVINGS AND ALBUM", 48, Color.white);
         stationNote = Label("Details", stationPanel.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-260, -10), new Vector2(900, 820), "", 27, new Color(.95f, .91f, .8f), TextAlignmentOptions.TopLeft);
         var c = new Color(.16f, .37f, .35f);
-        regularButton = Button("Regular", stationPanel.transform, new Vector2(530, 285), new Vector2(430, 74), "REGULAR / CASH REBATE", c, () => Choose(StationPerk.Regular));
-        collectorButton = Button("Collector", stationPanel.transform, new Vector2(530, 185), new Vector2(430, 74), "COLLECTOR / DOUBLE REP", c, () => Choose(StationPerk.Collector));
-        clubButton = Button("Club", stationPanel.transform, new Vector2(530, 50), new Vector2(430, 74), "COUNTER CLUB / $25", new Color(.38f, .28f, .13f), Club);
         depositButton = Button("Deposit", stationPanel.transform, new Vector2(530, -100), new Vector2(430, 74), "SET ASIDE $5", c, () => Savings(true));
         withdrawButton = Button("Withdraw", stationPanel.transform, new Vector2(530, -200), new Vector2(430, 74), "WITHDRAW $5", c, () => Savings(false));
         Button("Back", stationPanel.transform, new Vector2(530, -370), new Vector2(430, 74), "BACK TO TICKETS", new Color(.23f, .27f, .32f), () => { OpenStation(false); OpenShop(true); });

@@ -20,6 +20,9 @@ public class FirstPersonWalker : MonoBehaviour
     public bool thirdPerson = true;
     [HideInInspector] public bool inputLocked;
     [HideInInspector] public float testSpeed = -1f;   // lets checks hold a gait without keyboard input
+    [HideInInspector] public bool flying;
+    public bool NoClip { get; private set; }
+    const float FlyBoost = 2f, FlyRunBoost = 4f, FlyClimb = 6f;
 
     CharacterController controller;
     float yaw, pitch = 6f, verticalSpeed, airTime;
@@ -47,7 +50,6 @@ public class FirstPersonWalker : MonoBehaviour
             var cull = new float[32];
             cull[InteriorLayer] = InteriorDrawDistance;
             cam.layerCullDistances = cull;
-            cam.layerCullSpherical = true;
         }
         controller = GetComponent<CharacterController>();
         spawn = transform.position;
@@ -60,6 +62,14 @@ public class FirstPersonWalker : MonoBehaviour
     }
 
     void OnEnable() => ApplyCursor();
+
+    /// <summary>No-clip passes through everything, so it always flies; the controller is off because it is what collides.</summary>
+    public void SetNoClip(bool on)
+    {
+        NoClip = on;
+        controller.enabled = !on;
+        if (on) flying = true;
+    }
 
     public void SetCursorFree(bool free)
     {
@@ -101,6 +111,7 @@ public class FirstPersonWalker : MonoBehaviour
         var mouse = Mouse.current;
         float x = 0f, z = 0f;
         bool run = false, jump = false;
+        float climb = 0f;
         if (keyboard != null)
         {
             if (keyboard.escapeKey.wasPressedThisFrame && !inputLocked) SetCursorFree(true);
@@ -113,6 +124,7 @@ public class FirstPersonWalker : MonoBehaviour
                 z = (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f);
                 run = keyboard.leftShiftKey.isPressed;
                 jump = keyboard.spaceKey.wasPressedThisFrame;
+                climb = (keyboard.spaceKey.isPressed ? 1f : 0f) - (keyboard.leftCtrlKey.isPressed ? 1f : 0f);
             }
         }
         if (mouse != null && !cursorFree && !inputLocked)
@@ -128,19 +140,31 @@ public class FirstPersonWalker : MonoBehaviour
         float sizeScale = act != null && animators[0] != null && animators[0].humanScale > 0f ? act.humanScale / animators[0].humanScale : 1f;
         var wish = Vector3.ClampMagnitude(flatYaw * new Vector3(x, 0f, z), 1f) * (run ? runSpeed : walkSpeed) * sizeScale;
         if (testSpeed >= 0f) wish = flatYaw * Vector3.forward * testSpeed;
+        if (flying) wish *= run ? FlyRunBoost : FlyBoost;
         moveVelocity = Vector3.MoveTowards(moveVelocity, wish, (wish.sqrMagnitude > moveVelocity.sqrMagnitude ? 18f : 24f) * Time.deltaTime);
         Speed = moveVelocity.magnitude;
 
-        if (controller.isGrounded)
+        if (flying)
+        {
+            verticalSpeed = 0f;
+            airTime = 0f;
+            var drift = (moveVelocity + Vector3.up * climb * FlyClimb * (run ? FlyBoost : 1f)) * Time.deltaTime;
+            if (NoClip) transform.position += drift;
+            else controller.Move(drift);
+        }
+        else if (controller.isGrounded)
         {
             verticalSpeed = -2f;
             airTime = 0f;
             if (jump) { verticalSpeed = Mathf.Sqrt(2f * -gravity * jumpHeight); airTime = 1f; }
         }
         else airTime += Time.deltaTime;
-        verticalSpeed += gravity * Time.deltaTime;
-        var step = testSpeed >= 0f ? Vector3.up * verticalSpeed : moveVelocity + Vector3.up * verticalSpeed;   // checks hold the gait on the spot
-        controller.Move(step * Time.deltaTime);
+        if (!flying)
+        {
+            verticalSpeed += gravity * Time.deltaTime;
+            var step = testSpeed >= 0f ? Vector3.up * verticalSpeed : moveVelocity + Vector3.up * verticalSpeed;   // checks hold the gait on the spot
+            controller.Move(step * Time.deltaTime);
+        }
 
         var body = ActiveBody;
         if (body != null)
@@ -157,7 +181,7 @@ public class FirstPersonWalker : MonoBehaviour
             anim.SetBool(AirParam, airTime > .22f);
         }
 
-        if (transform.position.y < -20f) // safety net if the player ever gets through the ground
+        if (!NoClip && transform.position.y < -20f) // safety net if the player ever gets through the ground
         {
             controller.enabled = false;
             transform.position = spawn;

@@ -12,7 +12,9 @@ using UnityEngine;
 public class TicketDef
 {
     public string id, name, price_cents, max_base_payout_cents, mechanic, rule;
-    public int slot, unlock_rep;
+    public int slot;
+    public bool beta;
+    public int shop_page;
     public string[] field_ids;
     public TicketOutcome[] outcomes;
     public long Price => long.Parse(price_cents, CultureInfo.InvariantCulture);
@@ -20,14 +22,11 @@ public class TicketDef
 }
 
 [Serializable] public class TicketPurchaseRules { public string starter_cash_cents; public int inventory_capacity; }
-[Serializable] public class TicketJobRules { public string payout_cents; public int rep, target_seconds; }
-[Serializable] public class TicketClubRules { public int unlock_rep, regular_rebate_basis_points; public string price_cents; }
+[Serializable] public class TicketJobRules { public string payout_cents; public int target_seconds; }
 [Serializable] public class TicketCollectionRules { public int settlements_per_family_stamp; }
 [Serializable] public class TicketProgressionRules
 {
-    public int rep_per_settled_ticket, perk_unlock_rep, regular_rebate_basis_points, collector_rep_per_settled_ticket;
     public TicketJobRules recovery_job;
-    public TicketClubRules counter_club;
     public TicketCollectionRules collection;
 }
 
@@ -58,7 +57,7 @@ public class TicketCatalog
 
     public void Validate()
     {
-        if (tickets == null || tickets.Length != 4 || outcome_weight_total <= 0 || purchase == null || progression == null)
+        if (tickets == null || tickets.Count(t => !t.beta) != 4 || outcome_weight_total <= 0 || purchase == null || progression == null)
             throw new InvalidOperationException("Incomplete ticket catalog.");
         if (tickets.Select(t => t.id).Distinct().Count() != tickets.Length || purchase.inventory_capacity != 5)
             throw new InvalidOperationException("Invalid ticket identities or pocket capacity.");
@@ -82,11 +81,12 @@ public class TicketCatalog
 [Serializable] public class Ticket
 {
     [NonSerialized] public TicketDef def;
-    public string id, definitionId, purchaseRequestId, rulesVersion, perkSnapshot;
-    public long price, payout, rebate;
-    public int repAward;
+    public string id, definitionId, purchaseRequestId, rulesVersion;
+    public long price, payout;
+    public long rebate;      // Only tickets bought before perks were removed have one.
     public bool settled;
     public string[] fields;
+    public string[] printed;   // Uncovered text unique to this ticket, such as Word Problem's six words.
     public bool[] highlight;
     public string summary;
     public bool[] revealed;
@@ -144,6 +144,10 @@ public static class TicketGenerator
             case "count_gold_teeth": GoldTeeth(t, rng); break;
             case "match_target_number": BigMaybe(t, rng); break;
             case "sum_times_multiplier": LuckIsh(t, rng); break;
+            case "wheel_bets": SpinTheBlock(t, rng); break;
+            case "stash_and_numbers": StashHouse(t, rng); break;
+            case "crossword": CrossTown(t, rng); break;
+            case "spins_and_nitro": RedlineSevens(t, rng); break;
             default: throw new InvalidOperationException("Unknown ticket mechanic: " + def.mechanic);
         }
         t.revealed = new bool[t.fields.Length];
@@ -245,6 +249,248 @@ public static class TicketGenerator
         t.summary = $"${shuffled.Sum()} x {mult}.";
     }
 
+    // ---- Spin the Block: where the wheel landed, then six bets that either fit it or don't.
+    static readonly int[] RedNumbers = { 1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36 };
+    static readonly Dictionary<long, int[][]> WheelWinners = new Dictionary<long, int[][]>
+    {
+        { 0, new[] { new int[0] } }, { 500, new[] { new[] { 5 } } }, { 1000, new[] { new[] { 10 }, new[] { 5, 5 } } },
+        { 2500, new[] { new[] { 25 }, new[] { 10, 10, 5 } } }, { 5000, new[] { new[] { 50 }, new[] { 25, 25 } } },
+        { 10000, new[] { new[] { 100 }, new[] { 50, 25, 25 } } }, { 50000, new[] { new[] { 500 } } },
+    };
+    static readonly int[] WheelDecoys = { 5, 10, 25, 50, 100 };
+
+    static bool BetFits(string bet, int number)
+    {
+        bool red = Array.IndexOf(RedNumbers, number) >= 0;
+        switch (bet)
+        {
+            case "RED": return red;
+            case "BLACK": return !red;
+            case "ODD": return number % 2 == 1;
+            case "EVEN": return number % 2 == 0;
+            case "LOW": return number <= 18;
+            case "HIGH": return number > 18;
+            default: return int.Parse(bet) == number;
+        }
+    }
+
+    static void SpinTheBlock(Ticket t, System.Random rng)
+    {
+        var options = WheelWinners[t.payout];
+        var winners = options[rng.Next(options.Length)];
+        int number = rng.Next(1, 37);
+        var named = new[] { "RED", "BLACK", "ODD", "EVEN", "LOW", "HIGH" };
+        var fits = new List<string> { number.ToString() };
+        fits.AddRange(named.Where(b => BetFits(b, number)));
+        var misses = named.Where(b => !BetFits(b, number)).ToList();
+        var order = new List<int> { 1, 2, 3, 4, 5, 6 };
+        Shuffle(order, rng);
+        t.fields = new string[7];
+        t.highlight = new bool[7];
+        t.fields[0] = number + "\n" + (Array.IndexOf(RedNumbers, number) >= 0 ? "RED" : "BLACK");
+        for (int i = 0; i < 6; i++)
+        {
+            bool wins = i < winners.Length;
+            string bet;
+            if (wins) bet = fits[rng.Next(fits.Count)];
+            else if (rng.Next(3) == 0)
+            {
+                int other;
+                do { other = rng.Next(1, 37); } while (other == number);
+                bet = other.ToString();
+            }
+            else bet = misses[rng.Next(misses.Count)];
+            t.fields[order[i]] = bet + "\n$" + (wins ? winners[i] : WheelDecoys[rng.Next(WheelDecoys.Length)]);
+            t.highlight[order[i]] = wins;
+        }
+        t.highlight[0] = winners.Length > 0;
+        t.summary = winners.Length == 0 ? "No bet fit the wheel." : winners.Length == 1 ? "One bet fit the wheel." : $"{winners.Length} bets fit the wheel.";
+    }
+
+    // ---- Stash House: cash boxes, winning numbers, and KEY and ALL instant wins.
+    static readonly Dictionary<long, (int[] match, int[] keys, bool all, int stash)[]> StashTemplates = new Dictionary<long, (int[], int[], bool, int)[]>
+    {
+        { 0, new[] { (new int[0], new int[0], false, 0) } },
+        { 1000, new[] { (new[] { 10 }, new int[0], false, 0), (new int[0], new[] { 10 }, false, 0) } },
+        { 2000, new[] { (new[] { 10, 10 }, new int[0], false, 0), (new int[0], new[] { 20 }, false, 0) } },
+        { 5000, new[] { (new int[0], new int[0], false, 2), (new[] { 50 }, new int[0], false, 0), (new[] { 25 }, new int[0], false, 1) } },
+        { 10000, new[] { (new[] { 50, 50 }, new int[0], false, 0), (new int[0], new[] { 100 }, false, 0), (new[] { 50 }, new int[0], false, 2) } },
+        { 50000, new[] { (new int[0], new int[0], true, 0), (new int[0], new[] { 500 }, false, 0) } },
+        { 250000, new[] { (new int[0], new[] { 2500 }, false, 0) } },
+    };
+    static readonly int[] AllPrizes = { 100, 100, 50, 50, 50, 50, 25, 25, 20, 10, 10, 10 };    // adds up to $500
+    static readonly int[] StashDecoys = { 5, 10, 20, 50, 100 };
+    const int StashBoxes = 3, StashWinning = 5, StashCells = 12;
+    const string StashCash = "$25", StashEmpty = "EMPTY";
+
+    static void StashHouse(Ticket t, System.Random rng)
+    {
+        var options = StashTemplates[t.payout];
+        var (match, keys, all, stash) = options[rng.Next(options.Length)];
+        var pool = Enumerable.Range(1, 40).ToList();
+        Shuffle(pool, rng);
+        var winning = pool.Take(StashWinning).ToArray();
+        var others = pool.Skip(StashWinning).ToArray();
+        t.fields = new string[StashBoxes + StashWinning + StashCells];
+        t.highlight = new bool[t.fields.Length];
+        var boxes = new List<int> { 0, 1, 2 };
+        Shuffle(boxes, rng);
+        for (int i = 0; i < StashBoxes; i++) { t.fields[boxes[i]] = i < stash ? StashCash : StashEmpty; t.highlight[boxes[i]] = i < stash; }
+        for (int i = 0; i < StashWinning; i++) t.fields[StashBoxes + i] = winning[i].ToString("00");
+        var order = new List<int>(Enumerable.Range(0, StashCells));
+        Shuffle(order, rng);
+        var allPrizes = new List<int>(AllPrizes);
+        Shuffle(allPrizes, rng);
+        for (int i = 0; i < StashCells; i++)
+        {
+            int cell = StashBoxes + StashWinning + order[i];
+            string number = others[rng.Next(others.Length)].ToString("00");
+            int prize = all ? allPrizes[i] : StashDecoys[rng.Next(StashDecoys.Length)];
+            bool wins = all;
+            if (all && i == 0) number = "ALL";
+            else if (i < match.Length) { number = winning[rng.Next(StashWinning)].ToString("00"); prize = match[i]; wins = true; }
+            else if (i < match.Length + keys.Length) { number = "KEY"; prize = keys[i - match.Length]; wins = true; }
+            t.fields[cell] = number + "\n" + Money(prize * 100L);
+            t.highlight[cell] = wins;
+        }
+        t.summary = all ? "ALL: every prize on the ticket." : t.payout == 0 ? "Nothing in the stash." : $"Won {Money(t.payout)}.";
+    }
+
+    // ---- Cross Town: six crossing words printed on the card, filled by sixteen hidden letters.
+    static readonly string[] CrossWords = { "CASH", "BANK", "RENT", "LOAN", "CARD", "BILL", "GOLD", "COIN", "DEAL", "SAFE", "WAGE", "TIPS", "BOSS", "WORK", "SHOP", "CARS", "ROCK", "MARS", "LUCK", "BETS", "RICH", "SELL", "SAVE", "DEBT", "FUEL", "TANK", "PUMP", "SODA" };
+    static readonly long[] CrossTiers = { 0, 0, 300, 500, 1500, 10000, 100000 };
+    public const int CrossRows = 9, CrossColumns = 11, CrossWordCount = 6, CrossLetters = 16;
+
+    static char[,] PlaceCrossWords(string[] words, System.Random rng)
+    {
+        var grid = new char[CrossRows, CrossColumns];
+        var first = words[0];
+        int startRow = CrossRows / 2, startColumn = rng.Next(CrossColumns - first.Length + 1);
+        for (int i = 0; i < first.Length; i++) grid[startRow, startColumn + i] = first[i];
+        for (int w = 1; w < words.Length; w++)
+        {
+            var word = words[w];
+            var spots = new List<(int row, int column, bool across)>();
+            for (int r = 0; r < CrossRows; r++)
+                for (int c = 0; c < CrossColumns; c++)
+                    for (int at = 0; at < word.Length; at++)
+                    {
+                        if (grid[r, c] != word[at]) continue;
+                        if (FitsAt(grid, word, r - at, c, false)) spots.Add((r - at, c, false));
+                        if (FitsAt(grid, word, r, c - at, true)) spots.Add((r, c - at, true));
+                    }
+            if (spots.Count == 0) return null;
+            var (row, column, across) = spots[rng.Next(spots.Count)];
+            for (int i = 0; i < word.Length; i++) grid[row + (across ? 0 : i), column + (across ? i : 0)] = word[i];
+        }
+        return grid;
+    }
+
+    // A word must cross at a matching letter, and may not sit against another word along its length or at its ends.
+    static bool FitsAt(char[,] grid, string word, int row, int column, bool across)
+    {
+        int dr = across ? 0 : 1, dc = across ? 1 : 0;
+        int endRow = row + dr * (word.Length - 1), endColumn = column + dc * (word.Length - 1);
+        if (row < 0 || column < 0 || endRow >= CrossRows || endColumn >= CrossColumns) return false;
+        char Cell(int r, int c) => r < 0 || c < 0 || r >= CrossRows || c >= CrossColumns ? '\0' : grid[r, c];
+        if (Cell(row - dr, column - dc) != '\0' || Cell(endRow + dr, endColumn + dc) != '\0') return false;
+        for (int i = 0; i < word.Length; i++)
+        {
+            int r = row + dr * i, c = column + dc * i;
+            char here = Cell(r, c);
+            if (here == word[i]) continue;
+            if (here != '\0') return false;
+            if (Cell(r + dc, c + dr) != '\0' || Cell(r - dc, c - dr) != '\0') return false;
+        }
+        return true;
+    }
+
+    static bool WordDone(string word, string[] letters) => word.All(c => Array.IndexOf(letters, c.ToString()) >= 0);
+
+    static void CrossTown(Ticket t, System.Random rng)
+    {
+        int goal = t.payout == 0 ? rng.Next(2) : Array.IndexOf(CrossTiers, t.payout);
+        for (int attempt = 0; attempt < 40000; attempt++)
+        {
+            var bank = new List<string>(CrossWords);
+            Shuffle(bank, rng);
+            var words = bank.Take(CrossWordCount).ToArray();
+            var grid = PlaceCrossWords(words, rng);
+            if (grid == null) continue;
+            var letters = new HashSet<string>(words.Take(goal).SelectMany(w => w.Select(c => c.ToString())));
+            if (letters.Count > CrossLetters) continue;
+            while (letters.Count < CrossLetters) letters.Add(((char)('A' + rng.Next(26))).ToString());
+            var fields = new List<string>(letters);
+            Shuffle(fields, rng);
+            t.fields = fields.ToArray();
+            if (words.Count(w => WordDone(w, t.fields)) != goal) continue;
+            var printed = new List<string>(words);
+            for (int r = 0; r < CrossRows; r++)
+            {
+                var row = new char[CrossColumns];
+                for (int c = 0; c < CrossColumns; c++) row[c] = grid[r, c] == '\0' ? '.' : grid[r, c];
+                printed.Add(new string(row));
+            }
+            t.printed = printed.ToArray();
+            var finished = words.Where(w => WordDone(w, t.fields)).ToArray();
+            t.highlight = t.fields.Select(f => finished.Any(w => w.Contains(f))).ToArray();
+            t.summary = goal == 1 ? "1 word finished." : $"{goal} words finished.";
+            return;
+        }
+        throw new InvalidOperationException("No Cross Town layout for " + t.payout);
+    }
+
+    // ---- Redline 7s: rows of spins and a Nitro game that doubles the whole ticket.
+    // Row prizes in dollars; a negative prize is a row of 7s, which pays double. Then whether Nitro hits.
+    static readonly Dictionary<long, (int[] rows, bool nitro)[]> RedlineTemplates = new Dictionary<long, (int[], bool)[]>
+    {
+        { 0, new[] { (new int[0], false), (new int[0], true) } },
+        { 2000, new[] { (new[] { 20 }, false), (new[] { 10, 10 }, false), (new[] { 10 }, true), (new[] { 5, 5 }, true) } },
+        { 4000, new[] { (new[] { 20, 20 }, false), (new[] { -20 }, false), (new[] { 20 }, true), (new[] { 10, 10 }, true) } },
+        { 10000, new[] { (new[] { 100 }, false), (new[] { 50 }, true), (new[] { -50 }, false) } },
+        { 20000, new[] { (new[] { 100 }, true), (new[] { 100, 100 }, false), (new[] { -100 }, false) } },
+        { 50000, new[] { (new[] { 500 }, false), (new[] { -250 }, false), (new[] { 250 }, true) } },
+        { 400000, new[] { (new[] { -500, -500 }, true) } },
+    };
+    static readonly int[] RedlineDecoys = { 5, 10, 20, 50, 100, 250, 500 };
+    const string Seven = "7", Nitro = "BOLT";
+    const int RedlineRows = 5, RedlineNitro = 20;
+
+    static void RedlineSevens(Ticket t, System.Random rng)
+    {
+        var options = RedlineTemplates[t.payout];
+        var (rows, nitro) = options[rng.Next(options.Length)];
+        var order = new List<int>(Enumerable.Range(0, RedlineRows));
+        Shuffle(order, rng);
+        var faces = new[] { "COIN", "BELL", "STAR", "BOLT", Seven };
+        t.fields = new string[RedlineNitro + 3];
+        t.highlight = new bool[t.fields.Length];
+        for (int i = 0; i < RedlineRows; i++)
+        {
+            int row = order[i] * 4;
+            if (i < rows.Length)
+            {
+                string symbol = rows[i] < 0 ? Seven : Symbols[rng.Next(Symbols.Length)];
+                t.fields[row] = t.fields[row + 1] = t.fields[row + 2] = symbol;
+                t.fields[row + 3] = "$" + Math.Abs(rows[i]);
+                t.highlight[row] = t.highlight[row + 1] = t.highlight[row + 2] = t.highlight[row + 3] = true;
+                continue;
+            }
+            do { for (int r = 0; r < 3; r++) t.fields[row + r] = faces[rng.Next(faces.Length)]; }
+            while (t.fields[row] == t.fields[row + 1] && t.fields[row + 1] == t.fields[row + 2]);
+            t.fields[row + 3] = "$" + RedlineDecoys[rng.Next(RedlineDecoys.Length)];
+        }
+        string[] trio;
+        if (nitro) trio = new[] { Nitro, Nitro, Nitro };
+        else
+        {
+            do { trio = new[] { faces[rng.Next(4)], faces[rng.Next(4)], faces[rng.Next(4)] }; }
+            while (trio.All(s => s == Nitro));
+        }
+        for (int i = 0; i < 3; i++) { t.fields[RedlineNitro + i] = trio[i]; t.highlight[RedlineNitro + i] = nitro; }
+        t.summary = (rows.Length == 0 ? "No winning spin." : rows.Length == 1 ? "1 winning spin." : $"{rows.Length} winning spins.") + (nitro ? " Nitro!" : "");
+    }
+
     /// <summary>Reads a layout the way a player would. Used by the checks to prove every layout pays what was committed.</summary>
     public static long Evaluate(Ticket t)
     {
@@ -270,6 +516,23 @@ public static class TicketGenerator
                 return 0;
             case "sum_times_multiplier":
                 return t.fields.Take(4).Sum(ParseMoney) * int.Parse(t.fields[4].Substring(1));
+            case "wheel_bets":
+                int landed = int.Parse(t.fields[0].Split('\n')[0]);
+                return t.fields.Skip(1).Select(f => f.Split('\n')).Where(b => BetFits(b[0], landed)).Sum(b => ParseMoney(b[1]));
+            case "stash_and_numbers":
+                long stash = t.fields.Take(StashBoxes).Count(f => f == StashCash) * ParseMoney(StashCash);
+                var targets = t.fields.Skip(StashBoxes).Take(StashWinning).ToArray();
+                var cells = t.fields.Skip(StashBoxes + StashWinning).Select(f => f.Split('\n')).ToArray();
+                return stash + (cells.Any(c => c[0] == "ALL") ? cells.Sum(c => ParseMoney(c[1]))
+                    : cells.Where(c => c[0] == "KEY" || Array.IndexOf(targets, c[0]) >= 0).Sum(c => ParseMoney(c[1])));
+            case "crossword":
+                return CrossTiers[t.printed.Take(CrossWordCount).Count(w => WordDone(w, t.fields))];
+            case "spins_and_nitro":
+                long spun = 0;
+                for (int row = 0; row < RedlineNitro; row += 4)
+                    if (t.fields[row] == t.fields[row + 1] && t.fields[row + 1] == t.fields[row + 2])
+                        spun += ParseMoney(t.fields[row + 3]) * (t.fields[row] == Seven ? 2 : 1);
+                return spun * (t.fields.Skip(RedlineNitro).All(f => f == Nitro) ? 2 : 1);
             default: throw new InvalidOperationException("Unknown ticket mechanic: " + t.def.mechanic);
         }
     }

@@ -7,19 +7,13 @@
   "ticket_dimensions_mm": {"width": 80, "height": 120, "thickness": 0.35},
   "purchase": {"starter_cash_cents": "500", "inventory_capacity": 5, "personal_funds_only_v1": true},
   "progression": {
-    "rep_per_settled_ticket": 1,
-    "recovery_job": {"payout_cents": "200", "rep": 2, "target_seconds": 30, "entry_cost_cents": "0"},
-    "perk_unlock_rep": 6,
-    "regular_rebate_basis_points": 1000,
-    "collector_rep_per_settled_ticket": 2,
-    "counter_club": {"unlock_rep": 24, "price_cents": "2500", "regular_rebate_basis_points": 1500},
-    "perk_selection": "Regular or Collector, mutually exclusive; snapshot at purchase",
+    "recovery_job": {"payout_cents": "200", "target_seconds": 30, "entry_cost_cents": "0"},
     "collection": {"settlements_per_family_stamp": 5, "reward": "Cosmetic counter plaque after all four family stamps; no cash or industrial parts"}
   },
   "tickets": [
     {
       "id": "double_oops", "name": "Double Oops", "slot": 1,
-      "price_cents": "100", "unlock_rep": 0, "max_base_payout_cents": "2000",
+      "price_cents": "100", "max_base_payout_cents": "2000",
       "art_file": "01-double-oops-concept.png",
       "revealed_art_file": "01-double-oops-revealed-example.png",
       "symbol_presentation": "pictograms; names only in optional text help and accessible labels",
@@ -40,7 +34,7 @@
     },
     {
       "id": "gold_teeth", "name": "Gold Teeth", "slot": 2,
-      "price_cents": "200", "unlock_rep": 4, "max_base_payout_cents": "10000",
+      "price_cents": "200", "max_base_payout_cents": "10000",
       "art_file": "02-gold-teeth-concept.png",
       "revealed_art_file": "02-gold-teeth-revealed-example.png",
       "symbol_presentation": "filled gold-tooth pictogram or empty U-shaped socket outline; no printed GOLD/GAP words",
@@ -62,7 +56,7 @@
     },
     {
       "id": "big_maybe", "name": "Big Maybe", "slot": 3,
-      "price_cents": "500", "unlock_rep": 12, "max_base_payout_cents": "25000",
+      "price_cents": "500", "max_base_payout_cents": "25000",
       "art_file": "03-big-maybe-concept.png",
       "revealed_art_file": "03-big-maybe-revealed-example.png",
       "revealed_art_example": {"target": 17, "numbers": [4, 23, 11, 9, 28, 12], "prizes_cents": ["500", "25000", "2500", "1000", "10000", "500"], "payout_cents": "0"},
@@ -85,7 +79,7 @@
     },
     {
       "id": "luck_ish", "name": "Luck-ish", "slot": 4,
-      "price_cents": "1000", "unlock_rep": 24, "max_base_payout_cents": "100000",
+      "price_cents": "1000", "max_base_payout_cents": "100000",
       "art_file": "04-luck-ish-concept.png",
       "revealed_art_file": "04-luck-ish-revealed-example.png",
       "symbol_presentation": "coin stacks for positive amounts, an empty coin ring for zero, and numeric amounts; multiplication sign in the center",
@@ -104,6 +98,69 @@
         {"payout_cents": "10000", "weight": 155},
         {"payout_cents": "25000", "weight": 70},
         {"payout_cents": "100000", "weight": 15}
+      ]
+    },
+    {
+      "id": "spin_the_block", "name": "Spin the Block", "slot": 1, "beta": true, "shop_page": 1,
+      "price_cents": "500", "max_base_payout_cents": "50000",
+      "mechanic": "wheel_bets",
+      "rule": "Uncover where the wheel landed. Six bets each hide a bet and a prize: red, black, odd, even, low, high or a number. Every bet that fits pays.",
+      "field_ids": ["wheel", "bet_1", "bet_2", "bet_3", "bet_4", "bet_5", "bet_6"],
+      "outcomes": [
+        {"payout_cents": "0", "weight": 5646},
+        {"payout_cents": "500", "weight": 2500},
+        {"payout_cents": "1000", "weight": 1300},
+        {"payout_cents": "2500", "weight": 400},
+        {"payout_cents": "5000", "weight": 120},
+        {"payout_cents": "10000", "weight": 30},
+        {"payout_cents": "50000", "weight": 4}
+      ]
+    },
+    {
+      "id": "stash_house", "name": "Stash House", "slot": 2, "beta": true, "shop_page": 1,
+      "price_cents": "1000", "max_base_payout_cents": "250000",
+      "mechanic": "stash_and_numbers",
+      "rule": "Three stash boxes pay $25 each when they hold cash. Match your numbers to the winning numbers for the prize below. KEY wins its prize. ALL wins all 12 prizes.",
+      "field_ids": ["stash_1", "stash_2", "stash_3", "win_1", "win_2", "win_3", "win_4", "win_5", "cell_1", "cell_2", "cell_3", "cell_4", "cell_5", "cell_6", "cell_7", "cell_8", "cell_9", "cell_10", "cell_11", "cell_12"],
+      "outcomes": [
+        {"payout_cents": "0", "weight": 5812},
+        {"payout_cents": "1000", "weight": 2400},
+        {"payout_cents": "2000", "weight": 1300},
+        {"payout_cents": "5000", "weight": 400},
+        {"payout_cents": "10000", "weight": 70},
+        {"payout_cents": "50000", "weight": 15},
+        {"payout_cents": "250000", "weight": 3}
+      ]
+    },
+    {
+      "id": "cross_town", "name": "Cross Town", "slot": 3, "beta": true, "shop_page": 1,
+      "price_cents": "300", "max_base_payout_cents": "100000",
+      "mechanic": "crossword",
+      "rule": "Your 16 letters fill in a crossword of six words. 2 finished words pay $3, 3 pay $5, 4 pay $15, 5 pay $100 and all 6 pay $1,000.",
+      "field_ids": ["letter_1", "letter_2", "letter_3", "letter_4", "letter_5", "letter_6", "letter_7", "letter_8", "letter_9", "letter_10", "letter_11", "letter_12", "letter_13", "letter_14", "letter_15", "letter_16"],
+      "outcomes": [
+        {"payout_cents": "0", "weight": 5572},
+        {"payout_cents": "300", "weight": 2500},
+        {"payout_cents": "500", "weight": 1500},
+        {"payout_cents": "1500", "weight": 400},
+        {"payout_cents": "10000", "weight": 25},
+        {"payout_cents": "100000", "weight": 3}
+      ]
+    },
+    {
+      "id": "redline_sevens", "name": "Redline 7s", "slot": 4, "beta": true, "shop_page": 1,
+      "price_cents": "2000", "max_base_payout_cents": "400000",
+      "mechanic": "spins_and_nitro",
+      "rule": "Five spins. Three alike wins the prize and three 7s pay double. Three bolts in the Nitro game double every win on the ticket.",
+      "field_ids": ["spin_1_a", "spin_1_b", "spin_1_c", "spin_1_prize", "spin_2_a", "spin_2_b", "spin_2_c", "spin_2_prize", "spin_3_a", "spin_3_b", "spin_3_c", "spin_3_prize", "spin_4_a", "spin_4_b", "spin_4_c", "spin_4_prize", "spin_5_a", "spin_5_b", "spin_5_c", "spin_5_prize", "nitro_1", "nitro_2", "nitro_3"],
+      "outcomes": [
+        {"payout_cents": "0", "weight": 5783},
+        {"payout_cents": "2000", "weight": 2300},
+        {"payout_cents": "4000", "weight": 1400},
+        {"payout_cents": "10000", "weight": 400},
+        {"payout_cents": "20000", "weight": 100},
+        {"payout_cents": "50000", "weight": 14},
+        {"payout_cents": "400000", "weight": 3}
       ]
     }
   ]

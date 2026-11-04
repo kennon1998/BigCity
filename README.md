@@ -43,7 +43,7 @@ These use disposable wallets and restore the previous wallet and player position
 | `Scripts/Game/GameHud.cs` | Starts the local wallet and UI; routes world/shop input |
 | `Scripts/Game/TicketLogic.cs` | Catalog loading, ticket layouts, payout evaluation and dollar notation |
 | `Scripts/Game/TicketWallet.cs` | Purchases, settlement, savings, work payments and atomic save storage |
-| `Scripts/Game/StationWork.cs` | Work targets, hold input, carried box and task markers |
+| `Scripts/Game/StationWork.cs`, `StockingLayout.cs` | Product bays, nearest accessible stocking positions, hold input, carried box and task markers |
 | `Scripts/Game/ScratchScreen.cs` | Scratch input, foil masks and reveal feedback |
 | `Scripts/Game/TicketArt.cs`, `TicketIcons.cs`, `TicketRackArt.cs`, `HeldTicket.cs` | Ticket textures, symbols, displays and carried card |
 | `Editor/TicketSystemChecks.cs`, `StationWorkChecks.cs` | Rule/save checks and scene checks |

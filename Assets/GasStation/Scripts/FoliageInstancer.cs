@@ -47,6 +47,7 @@ public class FoliageInstancer : MonoBehaviour
     void OnEnable()
     {
         runtimes.Clear();
+        AlignTrunkColliders();
         foreach (var e in entries)
         {
             if (e.mesh == null || e.placements == null) continue;
@@ -54,6 +55,25 @@ public class FoliageInstancer : MonoBehaviour
             if (e.farMesh != null) rt.rpFar = Params(e.farMaterials, false);
             BuildCells(rt);
             runtimes.Add(rt);
+        }
+    }
+
+    // The scene's trunk colliders were placed when it was generated, so they follow the placement files here if trees have moved.
+    void AlignTrunkColliders()
+    {
+        var trunks = GameObject.Find("Tree_Trunks");
+        if (trunks == null) return;
+        int child = 0;
+        var buffer = new float[3];
+        foreach (var e in entries)
+        {
+            if (e.placements == null || !e.name.StartsWith("GameTree")) continue;
+            var data = e.placements.bytes;
+            for (int i = 0; i < data.Length / 20 && child < trunks.transform.childCount; i++, child++)
+            {
+                Buffer.BlockCopy(data, i * 20, buffer, 0, 12);
+                trunks.transform.GetChild(child).position = new Vector3(buffer[0], buffer[1], buffer[2]);
+            }
         }
     }
 

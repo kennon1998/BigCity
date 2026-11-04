@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: GS_cart_green
+    second: {fileID: 2100000, guid: 0ac9bb7673d169817c8ed47cbd891859, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: GS_asphalt
     second: {fileID: 2100000, guid: 34eb75e5809a9344182a95d1d3c2779e, type: 2}
   - first:

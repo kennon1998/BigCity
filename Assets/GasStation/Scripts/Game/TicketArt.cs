@@ -90,6 +90,15 @@ public static class TicketArt
         return new Color32(gray, (byte)Mathf.Min(255, gray + 5), (byte)Mathf.Min(255, gray + 12), 255);
     }
 
+    /// <summary>Uncovered text boxes on the card, as x, y, width, height in art pixels.</summary>
+    public static Rect[] PrintedSlots(string id)
+    {
+        if (id != "cross_town") return new Rect[0];
+        var slots = new Rect[TicketGenerator.CrossRows];
+        for (int i = 0; i < slots.Length; i++) slots[i] = new Rect(104, 408 + i * 62, 816, 60);
+        return slots;
+    }
+
     static Field[] Fields(string id)
     {
         switch (id)
@@ -122,6 +131,31 @@ public static class TicketArt
                 }
                 leaves[4] = new Field(405, 667, 216, 216) { circle = true };
                 return leaves;
+            case "spin_the_block":
+                var bets = new Field[7];
+                bets[0] = new Field(372, 370, 280, 280) { circle = true };
+                for (int i = 0; i < 6; i++) bets[i + 1] = new Field(72 + (i % 3) * 300, 760 + (i / 3) * 200, 280, 170);
+                return bets;
+            case "stash_house":
+                var stash = new Field[20];
+                for (int i = 0; i < 3; i++) stash[i] = new Field(130 + i * 262, 330, 240, 150);
+                for (int i = 0; i < 5; i++) stash[3 + i] = new Field(72 + i * 179, 560, 165, 96);
+                for (int i = 0; i < 12; i++) stash[8 + i] = new Field(72 + (i % 4) * 224, 720 + (i / 4) * 150, 208, 134);
+                return stash;
+            case "cross_town":
+                var letters = new Field[16];
+                for (int i = 0; i < 16; i++) letters[i] = new Field(48 + (i % 8) * 116, 1040 + (i / 8) * 130, 108, 120);
+                return letters;
+            case "redline_sevens":
+                var redline = new Field[23];
+                for (int row = 0; row < 5; row++)
+                {
+                    float y = 400 + row * 128;
+                    for (int r = 0; r < 3; r++) redline[row * 4 + r] = new Field(120 + r * 160, y, 148, 112);
+                    redline[row * 4 + 3] = new Field(630, y, 300, 112);
+                }
+                for (int i = 0; i < 3; i++) redline[20 + i] = new Field(295 + i * 170, 1090, 160, 160) { circle = true };
+                return redline;
             default: throw new InvalidOperationException("Unknown ticket art: " + id);
         }
     }

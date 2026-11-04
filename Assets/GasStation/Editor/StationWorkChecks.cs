@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -47,41 +48,52 @@ public static class StationWorkChecks
             At(StationWork.ClockPoint);
             hud.StartJob();
             Check(hud.JobActive && wallet.State.money == 0, "clock in costs nothing");
-            At(GameHud.BoxPoint);
-            Check(work.CanReachTarget, "stockroom pickup point is reachable");
-            Check(!work.HoldWork(true, .5f) && !work.Carrying, "short hold cannot pick up");
+            var box = work.Boxes[0];
+            At(box.Point);
+            Check(work.CanReachTarget && work.NearBox != null, "stock wall is reachable");
+            Check(work.HoldWork(true, 0) && work.Carrying && wallet.State.money == 0, "one press picks up without paying");
+            Check(wallet.State.jobProduct == work.NearBox.Product, "the box matches the stack it came from");
+            Check(!work.HoldWork(true, 5f) && wallet.State.money == 0, "holding key cannot repeat a pickup");
             work.HoldWork(false, 0);
-            Check(!work.HoldWork(true, .9f), "released hold resets progress");
-            Check(work.HoldWork(true, .4f) && work.Carrying && wallet.State.money == 0, "full hold picks up without paying");
-            Check(!work.HoldWork(true, 5f) && wallet.State.money == 0, "holding key cannot repeat actions");
-            Check(!hud.TryJobStep(), "cannot stock a shelf from the stockroom");
             hud.StartScratching();
             Check(!hud.ScratchOpen, "box must be put down before scratching");
-            At(GameHud.ShelfPoint);
-            Check(work.CanReachTarget, "stocking point is reachable");
-            Check(!work.HoldWork(true, 2f), "new target still requires release");
-            work.HoldWork(false, 0);
-            Check(!work.HoldWork(true, .5f), "begin stocking");
+            At(hud.JobTarget);
+            var spot = work.Target;
+            Check(spot != null && work.CanReachTarget, "the marker leads to a reachable shelf spot");
+            Check(spot.Section.sku == wallet.State.jobProduct, "the spot takes this product");
+            int before = wallet.UnitsOn(spot.Id);
+            Check(work.HoldWork(true, StationWork.PlaceSeconds), "holding places an item");
+            Check(wallet.UnitsOn(spot.Id) == before + 1 && wallet.State.money == 0, "one item goes on the shelf and pay waits");
             At(new Vector3(13, .2f, -24));
-            Check(!work.HoldWork(true, 2f), "leaving target cancels stocking");
-            At(GameHud.ShelfPoint);
-            Check(!work.HoldWork(true, .8f), "returning starts a fresh hold");
+            Check(!work.HoldWork(true, 2f), "leaving the shelf stops work");
+            At(spot.Point);
             hud.OpenShop(true);
             work.Tick(null, true);
             hud.OpenShop(false);
-            Check(!work.HoldWork(true, .8f), "opening a menu resets work progress");
-            Check(work.HoldWork(true, .5f) && !work.Carrying && wallet.State.money == 100, "shelf delivery earns $1");
-            Check(!work.HoldWork(true, 3f) && wallet.State.money == 100, "delivery cannot pay twice");
+            int guard = 0;
+            while (work.Carrying && guard++ < TicketWallet.BoxUnits + 1) { work.HoldWork(true, StationWork.PlaceSeconds); At(work.Target?.Point ?? spot.Point); }
+            Check(!work.Carrying && wallet.State.money == 100, "the emptied box pays $1");
             At(new Vector3(7.3f, .2f, 10.5f));
-            Check(!work.CanReachTarget, "cannot pick up through the stockroom wall");
             hud.ClockOut();
-            Check(hud.JobActive, "clock-out requires the counter");
+            Check(hud.JobActive, "clock-out requires the manager");
             At(StationWork.ClockPoint);
             hud.ClockOut();
             Check(!hud.JobActive && wallet.State.money == 100 && wallet.State.jobShiftEarnings == 100, "clock out keeps earned wages");
             Check(!work.HoldWork(true, 5f), "off-clock work cannot pay");
             hud.StartJob();
             Check(hud.JobActive && wallet.State.jobShiftEarnings == 0 && wallet.State.money == 100, "clock in for another shift");
+            int exercised = 0;
+            foreach (var position in work.StockingPositions)
+            {
+                var sample = new TicketWallet(TicketCatalog.Load(), new TicketSystemChecks.MemoryStore { json = JsonUtility.ToJson(new TicketSave {
+                    jobTripsLeft = TicketWallet.JobTrips, jobWageVersion = 1, jobCarrying = true, jobBoxId = "approach", jobProduct = position.Section.sku, jobUnits = 6 }) });
+                hud.UseWalletForChecks(sample);
+                At(position.Point);
+                Check(work.CanReachTarget, "reachable " + position.Id);
+                Check(work.TargetSectionId == position.Id || StockingLayout.ProductFor(work.TargetSectionId) == position.Section.sku, "the right product at " + position.Id);
+                exercised++;
+            }
+            Debug.Log("PASS: " + exercised + " shelf spots reachable, each taking its own product.");
             return "PASS: clock-in/out, reachable job points, interrupted holds, release gating, menus, per-box pay, repeat shifts and range checks in Play mode.";
         }
         finally

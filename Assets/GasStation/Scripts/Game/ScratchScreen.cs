@@ -20,7 +20,14 @@ public class ScratchScreen : MonoBehaviour
     RectTransform[] fieldViews;
     float[] pulses;
     AudioSource scrape, ding;
-    AudioClip winSound, neutralSound;
+    TicketThrills thrills;
+    TicketRush rush;
+    RectTransform glowParent;
+    UnityEngine.UI.Image[] glows;
+    TextMeshProUGUI[] printedLabels;
+    float[] hot;
+    int streak;
+    AudioClip neutralSound;
     Ticket ticket;
     TicketArt.Face face;
     Texture2D foil;
@@ -46,6 +53,7 @@ public class ScratchScreen : MonoBehaviour
         labelParent = GameHud.Rect("Values", cardRect, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero);
         foilLayer = GameHud.Rect("Foil", cardRect, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero).gameObject.AddComponent<UnityEngine.UI.RawImage>();
         foilLayer.raycastTarget = false;
+        glowParent = GameHud.Rect("Tease", cardRect, Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero);
         var side = GameHud.Rect("Side", root.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(0, .5f), new Vector2(20, 0), new Vector2(720, 960));
         title = GameHud.Label("Title", side, new Vector2(0, 1), Vector2.one, new Vector2(.5f, 1), Vector2.zero, new Vector2(0, 145), "", 30, Color.white, TextAlignmentOptions.TopLeft);
         result = GameHud.Label("Result", side, new Vector2(0, 1), Vector2.one, new Vector2(.5f, 1), new Vector2(0, -170), new Vector2(0, 215), "", 35, new Color(1, .9f, .6f), TextAlignmentOptions.TopLeft);
@@ -56,14 +64,18 @@ public class ScratchScreen : MonoBehaviour
         GameHud.Button("RevealAll", side, new Vector2(-185, 220), new Vector2(350, 64), "REVEAL ALL", blue, RevealAll, new Vector2(.5f, 0));
         GameHud.Button("PutBack", side, new Vector2(185, 220), new Vector2(350, 64), "PUT BACK IN POCKET", blue, hud.CloseScratch, new Vector2(.5f, 0));
         helpButton = GameHud.Button("TextHelp", side, new Vector2(-245, 140), new Vector2(230, 54), "", blue, () => { textHelp = !textHelp; PlayerPrefs.SetInt("Scratch.TextHelp", textHelp ? 1 : 0); UpdateResult(); }, new Vector2(.5f, 0));
-        effectsButton = GameHud.Button("Effects", side, new Vector2(0, 140), new Vector2(230, 54), "", blue, () => { reducedEffects = !reducedEffects; PlayerPrefs.SetInt("Scratch.ReducedEffects", reducedEffects ? 1 : 0); UpdateResult(); }, new Vector2(.5f, 0));
+        effectsButton = GameHud.Button("Effects", side, new Vector2(0, 140), new Vector2(230, 54), "", blue, () => { reducedEffects = !reducedEffects; PlayerPrefs.SetInt("Scratch.ReducedEffects", reducedEffects ? 1 : 0); SyncRush(); UpdateResult(); }, new Vector2(.5f, 0));
         brushButton = GameHud.Button("Brush", side, new Vector2(245, 140), new Vector2(230, 54), "", blue, () => { brushIndex = (brushIndex + 1) % 3; PlayerPrefs.SetInt("Scratch.Brush", brushIndex); UpdateResult(); }, new Vector2(.5f, 0));
         collect = GameHud.Button("Collect", side, new Vector2(0, 48), new Vector2(720, 80), "COLLECT", new Color(.13f, .45f, .28f), () => hud.Collect(ticket), new Vector2(.5f, 0));
         var c = GameHud.Panel("Coin", root.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(46, 46), new Color(.85f, .68f, .3f, .95f));
         coin = (RectTransform)c.transform; c.sprite = CircleSprite();
         scrape = gameObject.AddComponent<AudioSource>(); scrape.clip = NoiseClip(); scrape.loop = true; scrape.volume = 0; scrape.spatialBlend = 0; scrape.playOnAwake = false;
         ding = gameObject.AddComponent<AudioSource>(); ding.playOnAwake = false; ding.spatialBlend = 0;
-        winSound = ResultClip(true); neutralSound = ResultClip(false);
+        neutralSound = ResultClip(false);
+        rush = gameObject.AddComponent<TicketRush>();
+        rush.Build(root.transform, cardRect);
+        thrills = gameObject.AddComponent<TicketThrills>();
+        thrills.Build(root.transform, cardRect);
         root.SetActive(false);
     }
 
@@ -91,10 +103,19 @@ public class ScratchScreen : MonoBehaviour
         padCursor = RectTransformUtility.WorldToScreenPoint(null, cardRect.position);
         painting = dirty = padActive = false;
         scrape.volume = 0; scrape.Play();
+        SyncRush();
         UpdateResult();
+    }
+    void SyncRush()
+    {
+        if (ticket == null) return;
+        rush.Stop();
+        if (!reducedEffects && !ticket.Ready) rush.Begin(Enumerable.Range(0, ticket.fields.Length).Count(i => ticket.revealed[i] && ticket.highlight[i]));
     }
     public void Close()
     {
+        thrills.Stop();
+        rush.Stop();
         if (ticket != null && !ticket.settled && foilPixels != null)
         {
             ticket.scratchMask = new byte[foilPixels.Length];
@@ -111,6 +132,22 @@ public class ScratchScreen : MonoBehaviour
     {
         foreach (Transform old in labelParent) { old.gameObject.SetActive(false); Destroy(old.gameObject); }
         fieldViews = new RectTransform[ticket.fields.Length]; pulses = new float[ticket.fields.Length];
+        foreach (Transform old in glowParent) { old.gameObject.SetActive(false); Destroy(old.gameObject); }
+        var slots = TicketArt.PrintedSlots(ticket.definitionId);
+        printedLabels = new TextMeshProUGUI[slots.Length];
+        for (int i = 0; i < slots.Length; i++)
+        {
+            var at = new Vector2(slots[i].center.x / 1024f, 1f - slots[i].center.y / 1536f);
+            var size = Vector2.Scale(new Vector2(slots[i].width / 1024f, slots[i].height / 1536f), cardRect.sizeDelta);
+            printedLabels[i] = GameHud.Label("Printed" + i, labelParent, at, at, new Vector2(.5f, .5f), Vector2.zero, size, "", size.y * .72f, Color.white);
+            printedLabels[i].fontStyle = FontStyles.Bold;
+        }
+        glows = new UnityEngine.UI.Image[ticket.fields.Length]; hot = new float[ticket.fields.Length];
+        for (int i = 0; i < glows.Length; i++)
+        {
+            Vector2 glowSize = Vector2.Scale(face.sizes[i], cardRect.sizeDelta) + Vector2.one * 14;
+            glows[i] = GameHud.Panel("Glow" + i, glowParent, face.centers[i], face.centers[i], new Vector2(.5f, .5f), Vector2.zero, glowSize, Color.clear);
+        }
         for (int i = 0; i < ticket.fields.Length; i++)
         {
             Vector2 size = Vector2.Scale(face.sizes[i], cardRect.sizeDelta);
@@ -139,6 +176,14 @@ public class ScratchScreen : MonoBehaviour
         if (!IsOpen || ticket == null) return;
         var kb = Keyboard.current; var pad = Gamepad.current; var mouse = Mouse.current;
         if ((kb?.escapeKey.wasPressedThisFrame ?? false) || (pad?.buttonEast.wasPressedThisFrame ?? false)) { hud.CloseScratch(); return; }
+        if (thrills.Playing)
+        {
+            scrape.volume = 0;
+            Tease();
+            if ((mouse?.leftButton.wasPressedThisFrame ?? false) || (kb?.spaceKey.wasPressedThisFrame ?? false) || (kb?.eKey.wasPressedThisFrame ?? false)
+                || (kb?.enterKey.wasPressedThisFrame ?? false) || (pad?.buttonSouth.wasPressedThisFrame ?? false) || (pad?.buttonNorth.wasPressedThisFrame ?? false)) thrills.Skip();
+            return;
+        }
         if ((kb?.rKey.wasPressedThisFrame ?? false) || (pad?.buttonWest.wasPressedThisFrame ?? false)) RevealAll();
         if (ticket == null) return;
         if (ticket.Ready && ((kb?.eKey.wasPressedThisFrame ?? false) || (kb?.enterKey.wasPressedThisFrame ?? false) || (pad?.buttonNorth.wasPressedThisFrame ?? false))) { hud.Collect(ticket); return; }
@@ -156,11 +201,16 @@ public class ScratchScreen : MonoBehaviour
         {
             RectTransformUtility.ScreenPointToLocalPointInRectangle(cardRect, pointer, null, out var local);
             var p = new Vector2((local.x / cardRect.rect.width + .5f) * W, (local.y / cardRect.rect.height + .5f) * H);
+            bool before = dirty;
+            dirty = false;
             PaintLine(painting ? lastPaint : p, p); lastPaint = p; painting = true;
+            if (dirty && !reducedEffects) rush.Scratch(rootLocal);
+            dirty |= before;
         }
         else painting = false;
         scrape.volume = Mathf.MoveTowards(scrape.volume, dirty && !reducedEffects ? .24f : 0, Time.unscaledDeltaTime * 3);
         if (dirty && ticket != null) Flush();
+        if (ticket != null) Tease();
         if (fieldViews != null)
             for (int i = 0; i < fieldViews.Length; i++)
             {
@@ -193,9 +243,25 @@ public class ScratchScreen : MonoBehaviour
                 {
                     if (!hud.RevealRegion(ticket, r)) { hud.CloseScratch(); return; }
                     ClearVisualRegion(r);
+                    if (!reducedEffects)      // each find climbs in pitch, so a good run sounds like it's building
+                    {
+                        ding.pitch = 1 + ticket.revealed.Count(v => v) * .07f;
+                        ding.PlayOneShot(neutralSound, .55f);
+                        if (ticket.highlight[r]) rush.Hit(FieldOnScreen(r), HitLabel(r));
+                    }
                 }
             }
     }
+    Vector2 FieldOnScreen(int r) => cardRect.anchoredPosition + Vector2.Scale(face.centers[r] - Vector2.one * .5f, cardRect.sizeDelta);
+
+    // The prize itself when this spot shows one, otherwise a plain cheer.
+    string HitLabel(int r)
+    {
+        string value = ticket.fields[r];
+        int money = value.IndexOf('$');
+        return money >= 0 ? "+" + value.Substring(money) : "HIT!";
+    }
+
     void ClearVisualRegion(int r)
     {
         regionCleared[r] = face.totals[r];
@@ -215,13 +281,40 @@ public class ScratchScreen : MonoBehaviour
         foil.SetPixels32(foilPixels); foil.Apply(); dirty = false; UpdateResult();
     }
 
+    // Crossword letters light as they're found, and go green once their whole word is done.
+    void RefreshPrinted()
+    {
+        if (printedLabels.Length == 0) return;
+        var words = ticket.printed.Take(TicketGenerator.CrossWordCount).ToArray();
+        var doneLetters = new string(words.Where(w => w.All(FoundLetter)).SelectMany(w => w).ToArray());
+        for (int i = 0; i < printedLabels.Length; i++)
+        {
+            var row = new System.Text.StringBuilder("<mspace=1.25em>");
+            foreach (char c in ticket.printed[TicketGenerator.CrossWordCount + i])
+            {
+                if (c == '.') row.Append(' ');
+                else if (doneLetters.IndexOf(c) >= 0) row.Append("<color=#7CFFA0>").Append(c).Append("</color>");
+                else if (FoundLetter(c)) row.Append("<color=#FFD23F>").Append(c).Append("</color>");
+                else row.Append("<color=#5F7FA8>").Append(c).Append("</color>");
+            }
+            printedLabels[i].text = row.ToString();
+        }
+    }
+    bool FoundLetter(char letter)
+    {
+        for (int i = 0; i < ticket.fields.Length; i++)
+            if (ticket.revealed[i] && ticket.fields[i][0] == letter) return true;
+        return false;
+    }
+
     void UpdateResult()
     {
         if (ticket == null) return;
+        RefreshPrinted();
         helpButton.GetComponentInChildren<TextMeshProUGUI>().text = "TEXT HELP: " + (textHelp ? "ON" : "OFF");
         effectsButton.GetComponentInChildren<TextMeshProUGUI>().text = "EFFECTS: " + (reducedEffects ? "LOW" : "ON");
         brushButton.GetComponentInChildren<TextMeshProUGUI>().text = "BRUSH: " + new[] { "SMALL", "MEDIUM", "LARGE" }[brushIndex];
-        collect.gameObject.SetActive(ticket.Ready);
+        collect.gameObject.SetActive(ticket.Ready && !thrills.Playing);
         int revealed = ticket.revealed.Count(v => v);
         if (!ticket.Ready)
             result.text = $"<b>{revealed} / {ticket.fields.Length} AREAS REVEALED</b>\n<size=28>{LiveProgress()}</size>";
@@ -229,15 +322,82 @@ public class ScratchScreen : MonoBehaviour
         {
             long net = ticket.Total - ticket.price;
             string heading = net > 0 ? $"NET +{TicketGenerator.Money(net)}" : net == 0 ? "STAKE RETURNED" : ticket.Total > 0 ? "PARTIAL RETURN" : "NO PRIZE THIS TIME";
-            result.text = $"<b>{heading}</b>\n<size=27>Base prize {TicketGenerator.Money(ticket.payout)} + rebate {TicketGenerator.Money(ticket.rebate)}\nTicket cost {TicketGenerator.Money(ticket.price)} · Net {(net < 0 ? "-" : "+")}{TicketGenerator.Money(Math.Abs(net))}\n+{ticket.repAward} reputation · +1 album progress</size>";
+            result.text = $"<b>{heading}</b>\n<size=27>Prize {TicketGenerator.Money(ticket.Total)}\nTicket cost {TicketGenerator.Money(ticket.price)} · Net {(net < 0 ? "-" : "+")}{TicketGenerator.Money(Math.Abs(net))}\n+1 album progress</size>";
             collect.GetComponentInChildren<TextMeshProUGUI>().text = $"COLLECT {TicketGenerator.Money(ticket.Total)} / FINISH TICKET";
-            if (!announced) { announced = true; if (!reducedEffects) ding.PlayOneShot(net > 0 ? winSound : neutralSound); }
+            if (!announced)
+            {
+                announced = true;
+                streak = net > 0 ? streak + 1 : 0;
+                ding.pitch = 1;
+                rush.Stop();
+                if (!reducedEffects) { thrills.Play(ticket.Total, ticket.price, streak, UpdateResult); collect.gameObject.SetActive(false); }
+            }
         }
         help.text = textHelp ? TextHelp()
             : ticket.definitionId == "gold_teeth" ? "GOLD TEETH / PRIZE\n0–2: $0    3: $2    4: $4    5: $8\n6: $20    7: $50    8: $100\nThe tiers do not stack."
             : "Results are fixed when you buy.\nScratch order and Reveal All pay the same.\nPut it back at any time. Finished areas are saved.";
         help.fontSize = textHelp ? 22 : 25;
     }
+    // Glows the foil that could pay off next, judged only from what the player has already uncovered.
+    void Tease()
+    {
+        for (int i = 0; i < glows.Length; i++) hot[i] = 0;
+        if (!reducedEffects && !ticket.Ready)
+        {
+            MarkHot();
+            rush.Report(ticket.revealed.Count(v => !v), hot.Any(h => h > 0));
+        }
+        float beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 7);
+        for (int i = 0; i < glows.Length; i++)
+            glows[i].color = new Color(1, .75f, .15f, ticket.revealed[i] ? 0 : hot[i] * (.14f + .3f * beat));
+    }
+
+    void MarkHot()
+    {
+        bool Seen(int i) => ticket.revealed[i];
+        var f = ticket.fields;
+        switch (ticket.definitionId)
+        {
+            case "double_oops":
+                for (int row = 0; row < 6; row += 3)
+                {
+                    if (Seen(row) != Seen(row + 1)) hot[Seen(row) ? row + 1 : row] = 1;
+                    else if (Seen(row) && f[row] == f[row + 1]) hot[row + 2] = 1;
+                }
+                break;
+            case "gold_teeth":
+                if (f.Where((v, i) => Seen(i) && v == "GOLD").Count() >= 3) for (int i = 0; i < f.Length; i++) hot[i] = 1;
+                break;
+            case "big_maybe":
+                if (Seen(0)) for (int i = 1; i < f.Length; i++) hot[i] = .6f;
+                break;
+            case "luck_ish":
+                if (Enumerable.Range(0, 4).Any(i => Seen(i) && f[i] != "$0")) hot[4] = 1;
+                break;
+            case "stash_house":
+                if (Enumerable.Range(3, 5).Any(Seen)) for (int i = 8; i < 20; i++) hot[i] = .5f;
+                break;
+            case "spin_the_block":
+                if (Seen(0)) for (int i = 1; i < f.Length; i++) hot[i] = .5f;
+                break;
+            case "cross_town":
+                foreach (var word in ticket.printed.Take(TicketGenerator.CrossWordCount))
+                    if (word.Count(c => !FoundLetter(c)) == 1) for (int i = 0; i < f.Length; i++) hot[i] = .5f;
+                break;
+            case "redline_sevens":
+                for (int row = 0; row < 20; row += 4)
+                {
+                    var open = new[] { row, row + 1, row + 2 }.Where(Seen).ToArray();
+                    if (open.Length == 2 && f[open[0]] == f[open[1]]) hot[new[] { row, row + 1, row + 2 }.First(i => !Seen(i))] = 1;
+                    if (open.Length == 3 && f[row] == f[row + 1] && f[row + 1] == f[row + 2]) hot[row + 3] = 1;
+                }
+                var nitroOpen = new[] { 20, 21, 22 }.Where(Seen).ToArray();
+                if (nitroOpen.Length > 0 && nitroOpen.Length < 3 && nitroOpen.All(i => f[i] == "BOLT"))
+                    foreach (int i in new[] { 20, 21, 22 }) if (!Seen(i)) hot[i] = 1;
+                break;
+        }
+    }
+
     string TextHelp()
     {
         var entries = ticket.fields.Select((v, i) => $"{i + 1}. {(ticket.revealed[i] ? Friendly(v) : "Covered")}").ToArray();
@@ -277,6 +437,17 @@ public class ScratchScreen : MonoBehaviour
                     .Any(i => Seen(i) && ticket.fields[i].Split('\n')[0] == ticket.fields[0]);
                 string progress = matchRevealed ? "Matching number uncovered!" : "Keep looking for the match.";
                 return $"Target: {ticket.fields[0]}\n{progress}";
+            case "cross_town":
+                return $"Words finished: {ticket.printed.Take(TicketGenerator.CrossWordCount).Count(w => w.All(FoundLetter))} of 6\n{ticket.revealed.Count(v => v)} of 16 letters found";
+            case "stash_house":
+                return $"Cash boxes open: {Enumerable.Range(0, 3).Count(i => Seen(i) && ticket.fields[i] != "EMPTY")}\nWinning spots show as you uncover them.";
+            case "spin_the_block":
+                return Seen(0) ? $"The wheel: {ticket.fields[0].Replace('\n', ' ')}\nDo your bets fit?" : "Uncover the wheel to see where it landed.";
+            case "redline_sevens":
+                int spinsWon = 0;
+                for (int row = 0; row < 20; row += 4)
+                    if (Seen(row) && Seen(row + 1) && Seen(row + 2) && ticket.fields[row] == ticket.fields[row + 1] && ticket.fields[row + 1] == ticket.fields[row + 2]) spinsWon++;
+                return $"Winning spins: {spinsWon}\nThree bolts in Nitro double it all.";
             default:
                 long sum = Enumerable.Range(0, 4).Where(Seen).Sum(i => TicketGenerator.ParseMoney(ticket.fields[i]));
                 return $"Uncovered leaves: {TicketGenerator.Money(sum)}\nMultiplier: {(Seen(4) ? ticket.fields[4].Replace("x", "×") : "covered")}";
