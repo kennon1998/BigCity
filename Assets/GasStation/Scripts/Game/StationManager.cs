@@ -20,6 +20,7 @@ public static class StationManager
         foreach (var part in manager.GetComponentsInChildren<SkinnedMeshRenderer>())
         {
             part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;   // the player's body may be shadow-only in first person
+            if (part.name.Contains("Hood")) { part.gameObject.SetActive(false); continue; }
             var material = new Material(part.sharedMaterial);
             materials.Add(material);
             part.sharedMaterial = material;

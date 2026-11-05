@@ -333,6 +333,9 @@ public static class GasStationSetup
             i.SaveAndReimport();
             var desc = i.humanDescription;
             desc.human = desc.human.Where(h => h.humanName != "Jaw" && h.humanName != "LeftEye" && h.humanName != "RightEye").ToArray();
+            // These FBXs store an animated frame as their rest pose, which turned the feet sideways: measure against the player's real T-pose
+            var rest = ((ModelImporter)AssetImporter.GetAtPath($"{Root}/Models/Player_Male.fbx")).humanDescription.skeleton;
+            desc.skeleton = desc.skeleton.Select(b => { var r = rest.FirstOrDefault(x => x.name == b.name); if (b.name.StartsWith("mixamorig:") && r.name != null) { b.rotation = r.rotation; b.position = r.position; b.scale = r.scale; } return b; }).ToArray();
             i.humanDescription = desc;
             var clips = i.defaultClipAnimations;
             foreach (var c in clips)
@@ -424,8 +427,8 @@ public static class GasStationSetup
         importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
         importer.animationType = ModelImporterAnimationType.Human;
         importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-        importer.importNormals = ModelImporterNormals.Calculate;
-        importer.normalSmoothingAngle = 80f;
+        importer.importNormals = ModelImporterNormals.Import;     // the face has hand-softened normals from Blender
+        importer.importTangents = ModelImporterTangents.CalculateMikk;
         importer.optimizeGameObjects = false;
         importer.SaveAndReimport();
         // The animation clips don't drive the jaw or eyes, so leave those bones out or the mouth hangs open
@@ -536,14 +539,14 @@ public static class GasStationSetup
             m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture>($"{Root}/Textures/Char/{part}.png"));
             m.SetTextureScale("_BaseMap", Vector2.one);
             m.SetFloat("_Metallic", 0f);
-            m.SetFloat("_Smoothness", part.EndsWith("skin") ? .38f : part.EndsWith("eyes") ? .85f : part.EndsWith("hair") ? .3f : .12f);
+            m.SetFloat("_Smoothness", part.EndsWith("skin") ? .2f : part.EndsWith("eyes") ? .6f : part.EndsWith("hair") ? .12f : .12f);
             var partNormal = AssetDatabase.LoadAssetAtPath<Texture>($"{Root}/Textures/Char/{part}_n.png");
             if (partNormal != null) { m.SetTexture("_BumpMap", partNormal); m.SetFloat("_BumpScale", part.EndsWith("skin") ? .45f : 1f); m.EnableKeyword("_NORMALMAP"); }
             if (part.EndsWith("shirt"))
             {
                 m.SetTexture("_DetailNormalMap", AssetDatabase.LoadAssetAtPath<Texture>($"{Root}/Textures/Char/fabric_weave_n.png"));
                 m.SetTextureScale("_DetailAlbedoMap", Vector2.one * 70f);
-                m.SetFloat("_DetailNormalMapScale", .55f);
+                m.SetFloat("_DetailNormalMapScale", .2f);
                 m.EnableKeyword("_DETAIL_MULX2");
             }
             bool cutout = part.EndsWith("hair") || part.EndsWith("lashes") || part.EndsWith("eyes");

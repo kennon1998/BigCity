@@ -145,7 +145,7 @@ class FriesInBagLife : MonoBehaviour
     void Update()
     {
         var viewer = Camera.main;
-        bool near = viewer != null && Vector3.Distance(viewer.transform.position, doorCentre) < OpenDistance;
+        bool near = FibJob.CustomerAtDoor || (viewer != null && Vector3.Distance(viewer.transform.position, doorCentre) < OpenDistance);
         opened = Mathf.MoveTowards(opened, near ? 1 : 0, Time.deltaTime * DoorSpeed / Mathf.Max(slide, .01f));
         float eased = Mathf.SmoothStep(0, 1, opened);
         if (doorL) doorL.position = startL + Vector3.left * (slide * eased);

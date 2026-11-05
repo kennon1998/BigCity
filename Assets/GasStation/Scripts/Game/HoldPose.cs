@@ -6,6 +6,8 @@ public class HoldPose : MonoBehaviour
 {
     public HeldTicket held;
     [System.NonSerialized] public StationWork work;
+    [System.NonSerialized] public PaperRoute paper;
+    [System.NonSerialized] public FibJob fib;
     Animator animator;
     float weight;
 
@@ -13,7 +15,16 @@ public class HoldPose : MonoBehaviour
 
     void OnAnimatorIK(int layer)
     {
-        bool carrying = work != null && work.Carrying;
+        if (paper != null && paper.ArmTarget(transform, animator.GetBoneTransform(HumanBodyBones.Neck), out var throwHand))
+        {
+            animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0);
+            animator.SetIKRotationWeight(AvatarIKGoal.RightHand, 0);
+            animator.SetIKHintPositionWeight(AvatarIKHint.RightElbow, 0);
+            animator.SetIKPositionWeight(AvatarIKGoal.RightHand, 1);
+            animator.SetIKPosition(AvatarIKGoal.RightHand, throwHand);
+            return;
+        }
+        bool carrying = (work != null && work.Carrying) || (fib != null && fib.Carrying);
         weight = Mathf.MoveTowards(weight, carrying || (held != null && held.Holding) ? 1f : 0f, Time.deltaTime * 4f);
         animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, carrying ? weight : 0);
         animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, 0);

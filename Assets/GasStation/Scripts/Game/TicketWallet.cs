@@ -17,6 +17,8 @@ using UnityEngine;
     public List<StockedSection> stockedSections = new List<StockedSection>();
     public int jobWageVersion, jobBoxesStocked;
     public long jobShiftEarnings;
+    public int paperRoutes;
+    public FibSave fib = new FibSave();
     public List<Ticket> tickets = new List<Ticket>();
 }
 
@@ -226,6 +228,33 @@ public sealed class TicketWallet
         {
             State.money = checked(State.money + (deposit ? -amount : amount));
             State.savings = checked(State.savings + (deposit ? amount : -amount));
+        }, out error);
+    }
+
+    /// <summary>Restaurant takings and costs. A refund can never take the player below nothing.</summary>
+    public bool FibCash(long cents, out string error)
+    {
+        return Commit(() =>
+        {
+            State.money = Math.Max(0, checked(State.money + cents));
+            if (State.fib == null) State.fib = new FibSave();
+            State.fib.earned = checked(State.fib.earned + cents);
+        }, out error);
+    }
+
+    /// <summary>Saves a change to the restaurant's own records.</summary>
+    public bool SaveFib(Action change, out string error)
+    {
+        return Commit(change, out error);
+    }
+
+    /// <summary>Paper round pay lands the moment a paper does. routeDone counts a completed route, which unlocks longer ones.</summary>
+    public bool PayPaperRoute(long cents, bool routeDone, out string error)
+    {
+        return Commit(() =>
+        {
+            State.money = checked(State.money + cents);
+            if (routeDone) State.paperRoutes++;
         }, out error);
     }
 

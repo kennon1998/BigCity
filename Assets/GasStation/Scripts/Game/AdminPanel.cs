@@ -88,6 +88,8 @@ public sealed class AdminPanel : MonoBehaviour
         if (GUILayout.Button("Manager")) Travel(StationWork.ClockPoint);
         if (GUILayout.Button("Ticket counter")) Travel(new Vector3(-6.2f, .2f, 3.3f));
         if (GUILayout.Button("Stockroom")) Travel(GameHud.BoxPoint);
+        if (GUILayout.Button("Paper stand")) Travel(PaperRoute.StandPoint + new Vector3(0, .2f, -1.2f));
+        if (GUILayout.Button("Fries in Bag clock")) Travel(FibJob.SpotOf(FibJob.Station.Clock) + Vector3.up * .2f);
         if (GUILayout.Button("Parking lot")) Travel(new Vector3(13f, .2f, -24f));
         GUILayout.EndHorizontal();
         GUILayout.Space(10);

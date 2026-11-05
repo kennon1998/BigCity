@@ -42,6 +42,8 @@ public class GameHud : MonoBehaviour
     readonly List<(UnityEngine.UI.Button button, TicketDef def)> buyButtons = new List<(UnityEngine.UI.Button, TicketDef)>();
     ScratchScreen scratch;
     public StationWork Work { get; private set; }
+    public PaperRoute Paper { get; private set; }
+    public FibJob Fib { get; private set; }
     UnityEngine.UI.Button depositButton, withdrawButton;
 
     public Texture2D Art(string id) => TicketArt.Get(id).closed;
@@ -53,12 +55,17 @@ public class GameHud : MonoBehaviour
         BuildCanvas();
         Work = gameObject.AddComponent<StationWork>();
         Work.Build(this, canvas.transform);
+        Paper = gameObject.AddComponent<PaperRoute>();
+        Paper.Build(this, canvas.transform);
+        Fib = gameObject.AddComponent<FibJob>();
+        Fib.Build(this, canvas.transform);
         gameObject.AddComponent<TicketRackArt>().Apply();
         gameObject.AddComponent<TicketDisplayCards>().Build(catalog);
         gameObject.AddComponent<CigaretteWall>().Build();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         gameObject.AddComponent<AdminPanel>().Build(this);
 #endif
+        if (JobActive) WorkAttire.Wear(walker.characters, WorkAttire.Station);     // a saved shift carries on in uniform
         RefreshAll();
         if (loadError != null) { Toast(loadError); toastUntil = float.PositiveInfinity; }
     }
@@ -76,6 +83,7 @@ public class GameHud : MonoBehaviour
         if (Wallet == null || JobActive) return;
         if (Work == null || !Work.NearClock) { Toast("Talk to the manager to clock in."); return; }
         if (!Wallet.StartJob(out string error)) { Toast(error); return; }
+        WorkAttire.Wear(walker.characters, WorkAttire.Station);
         OpenShop(false); OpenStation(false);
         Toast($"Clocked in. Stock boxes for {TicketGenerator.Money(Wallet.JobBoxPay)} each. Follow the marker to the stockroom.");
         RefreshAll();
@@ -85,6 +93,7 @@ public class GameHud : MonoBehaviour
         if (Wallet == null || !JobActive) return;
         if (Work == null || !Work.NearClock) { Toast("Talk to the manager to clock out."); return; }
         if (!Wallet.ClockOut(out string error)) { Toast(error); return; }
+        WorkAttire.TakeOff(walker.characters);
         Toast($"Clocked out. {Wallet.State.jobBoxesStocked} boxes stocked / {TicketGenerator.Money(Wallet.State.jobShiftEarnings)} earned. Wages are in your wallet.");
         RefreshAll();
     }
@@ -150,7 +159,11 @@ public class GameHud : MonoBehaviour
         if (canvas == null) return;
         if (toastText.gameObject.activeSelf && Time.unscaledTime > toastUntil) toastText.gameObject.SetActive(false);
         var kb = Keyboard.current;
-        bool workInput = Work != null && Work.Tick(kb, ShopOpen || StationOpen || ScratchOpen);
+        bool menus = ShopOpen || StationOpen || ScratchOpen;
+        bool fibOn = Fib != null && Fib.Active;
+        bool fibInput = Fib != null && Fib.Ready && Fib.Tick(kb, menus);
+        bool paperInput = Paper != null && Paper.Tick(kb, Mouse.current, menus || fibOn);
+        bool workInput = Work != null && Work.Tick(kb, menus || fibOn || (Paper != null && Paper.Active));
         if (kb == null || ScratchOpen) return;
         if (StationOpen) { if (kb.escapeKey.wasPressedThisFrame) { OpenStation(false); OpenShop(true); } return; }
         if (ShopOpen)
@@ -165,12 +178,12 @@ public class GameHud : MonoBehaviour
             }
             return;
         }
-        for (int i = 0; i < Slots; i++) if (kb[Key.Digit1 + i].wasPressedThisFrame) Select(i);
+        if (Fib == null || !Fib.WantsNumbers) for (int i = 0; i < Slots; i++) if (kb[Key.Digit1 + i].wasPressedThisFrame) Select(i);
         float wheel = Mouse.current?.scroll.ReadValue().y ?? 0;
         if (wheel != 0) Select((selected + (wheel < 0 ? 1 : Slots - 1)) % Slots);
         if (kb.fKey.wasPressedThisFrame) StartScratching();
-        if (kb.eKey.wasPressedThisFrame && !workInput && NearCounter) OpenShop(true);
-        promptText.text = Work?.Prompt ?? (NearCounter ? "<b>E</b>  Tickets" : HeldTicket != null ? "<b>F</b>  Scratch ticket" : "");
+        if (kb.eKey.wasPressedThisFrame && !workInput && !paperInput && !fibInput && NearCounter) OpenShop(true);
+        promptText.text = Fib?.Prompt ?? Paper?.Prompt ?? Work?.Prompt ?? (NearCounter ? "<b>E</b>  Tickets" : HeldTicket != null ? "<b>F</b>  Scratch ticket" : "");
     }
     public void Toast(string text)
     {
